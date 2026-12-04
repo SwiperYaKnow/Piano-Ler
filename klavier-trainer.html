@@ -245,7 +245,7 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:45vh;pointe
   <div class="tabs" id="tabs"><button data-v="all" class="on"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h9M4 12h9M4 17h6M17 5v11"/><circle cx="15" cy="16" r="2.5"/></svg>Alle</button><button data-v="fav"><svg class="ic" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-9.2-9A5 5 0 0 1 12 6a5 5 0 0 1 9.2 5C19 15.6 12 20 12 20z"/></svg>Favoriten</button><button data-v="imp"><svg class="ic" viewBox="0 0 24 24"><path d="M12 4v10M8 10l4 4 4-4M5 15v4h14v-4"/></svg>Importe</button></div>
   <div class="filters"><label class="pill"><select id="fGenre" aria-label="Genre"></select></label><label class="pill"><select id="fLvl" aria-label="Schwierigkeit"><option value="">Schwierigkeit</option><option value="1">Leicht</option><option value="2">Mittel</option><option value="3">Schwer</option></select></label></div>
   <div id="list"></div>
-  <p class="hint" style="margin-top:28px">App-Version 9 · Einmal tippen = Hörprobe, nochmal tippen = Spielen. Lieder mit „MIDI nötig“ sind urheberrechtlich geschützt: Über ☰ lädst du MIDI-Dateien (auch viele auf einmal) oder lässt Audio analysieren.</p>
+  <p class="hint" style="margin-top:28px">App-Version 11 · Einmal tippen = Hörprobe, nochmal tippen = Spielen. Lieder mit „MIDI nötig“ sind urheberrechtlich geschützt: Über ☰ lädst du MIDI-Dateien (auch viele auf einmal) oder lässt Audio analysieren.</p>
   <input type="file" id="covFile" accept="image/*" hidden>
   <input type="file" id="audioFile" hidden>
   <input type="file" id="file" accept=".mid,.midi,audio/midi,audio/x-midi" multiple hidden>
@@ -316,9 +316,10 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:45vh;pointe
     <div id="vidLive"></div>
   </div>
   <div id="vidStep2" hidden>
-    <div class="hint">Prüfe: <b style="color:#ff6b6b">Rote Linie</b> über den schwarzen Tasten, <b style="color:#6aa8ff">blaue Linie</b> über dem unteren Teil der weißen Tasten, <b style="color:#ffd400">gelbe Striche</b> am linken und rechten Rand der Tastatur. Jeder Punkt soll auf einer Taste sitzen.</div>
+    <div class="hint">Prüfe: <b style="color:#ff6b6b">Rote Linie</b> über den schwarzen Tasten, <b style="color:#6aa8ff">blaue Linie</b> über dem unteren Teil der weißen Tasten, <b style="color:#ffd400">gelbe Striche</b> am linken und rechten Rand, <b style="color:#38e07b">grüne Linie</b> etwas über der Tastatur, wo die Noten durchfallen (nicht auf Text oder Glitzer). Jeder Punkt soll auf einer Taste sitzen.</div>
     <canvas id="vidCv" style="width:100%;border-radius:10px;margin:8px 0;background:#000"></canvas>
     <div class="vgrid">
+      <label>Grüne Linie (fallende Noten)<input type="range" id="vBar" min="0" max="1000" step="1"></label>
       <label>Linker Rand<input type="range" id="vX0" min="0" max="500" step="1"></label>
       <label>Rechter Rand<input type="range" id="vX1" min="500" max="1000" step="1"></label>
       <label>Rote Linie (schwarze Tasten)<input type="range" id="vYB" min="300" max="1000" step="1"></label>
@@ -483,12 +484,14 @@ const lowRoot=r=>{let m=36+r;if(m<43)m+=12;return m};
 
 /* ---------- Stufen bauen ---------- */
 function buildLevel(base,lv){
-  const r=((lv===1&&base.rEasy)||base.r).map(n=>({...n})),end=Math.max(...r.map(n=>n.s+n.d),...(base.l||[]).map(n=>n.s+n.d));
+  const topOnly=a=>{const o=[];[...a].sort((p,q)=>p.s-q.s||q.m-p.m).forEach(x=>{const l=o[o.length-1];if(!l||Math.abs(l.s-x.s)>=0.03)o.push(x)});return o};
+  const r=((lv===1&&(base.rEasy||topOnly(base.r)))||base.r).map(n=>({...n})),end=Math.max(...r.map(n=>n.s+n.d),...(base.l||[]).map(n=>n.s+n.d));
   const bpb=base.bpb,pick=base.pick||0;let l=[];
   if(base.l){
     if(lv===3)l=base.l.map(n=>({...n}));
     else{const step=lv===1?bpb:(bpb===6?3:bpb%2===0?bpb/2:1);
-      for(let t=pick;t<end-1e-6;t+=step){const sound=base.l.find(n=>n.s<=t+1e-6&&n.s+n.d>t+1e-6)||base.l.find(n=>n.s>=t&&n.s<t+step);
+      const lowest=a=>a.length?a.reduce((p,q)=>q.m<p.m?q:p):null;
+      for(let t=pick;t<end-1e-6;t+=step){const sound=lowest(base.l.filter(n=>n.s<=t+1e-6&&n.s+n.d>t+1e-6))||lowest(base.l.filter(n=>n.s>=t&&n.s<t+step));
         if(sound)l.push({m:sound.m,s:t,d:Math.min(step,end-t)})}}
   }else{
     const H=harmonize(r,bpb,pick,end);
@@ -519,7 +522,18 @@ function cost(a,b,i,j,dir){
   if(isBlack(b)&&j===1)c+=2;if(isBlack(b)&&j===5)c+=0.7;
   return c;
 }
-function finger(notes,dir){
+function finger(all,dir){
+  if(!all.length)return all;
+  // Akkorde: Leitton (rechts oben, links unten) bekommt den Fingersatz per DP, die übrigen Töne werden darunter/darüber verteilt
+  const groups=[];[...all].sort((a,b)=>a.s-b.s||(dir>0?b.m-a.m:a.m-b.m)).forEach(x=>{const g=groups[groups.length-1];if(g&&Math.abs(g[0].s-x.s)<0.03)g.push(x);else groups.push([x])});
+  const notes=groups.map(g=>g[0]);
+  fingerLead(notes,dir);
+  for(const g of groups){if(g.length<2)continue;
+    const span=Math.abs(g[g.length-1].m-g[0].m);g[0].f=Math.max(g[0].f,Math.min(5,Math.max(g.length,1+Math.round(span/2))));
+    let f=g[0].f,prev=g[0].m;for(let i=1;i<g.length;i++){const iv=Math.abs(g[i].m-prev);f=Math.max(1,f-Math.max(1,Math.round(iv/2)));if(i===g.length-1&&span>=5)f=1;g[i].f=f;prev=g[i].m}}
+  return all;
+}
+function fingerLead(notes,dir){
   const n=notes.length;if(!n)return notes;const C=[],P=[];
   C[0]=[Infinity,0,0.3,0.6,0.6,0.8].map((x,f)=>x+(f===1&&isBlack(notes[0].m)?2:0));
   for(let k=1;k<n;k++){C[k]=[Infinity];P[k]=[0];
@@ -553,7 +567,7 @@ const setLbl=(id,t)=>{const s=$(id).querySelector('span');if(s)s.textContent=t};
 function loadSaved(){try{return JSON.parse(localStorage.getItem('kt-songs3')||'{}')}catch(e){return{}}}
 function save(name,obj){const s=loadSaved();s[name]=obj;try{localStorage.setItem('kt-songs3',JSON.stringify(s))}catch(e){}}
 function toBase(src){
-  if(src.midi)return{r:src.r,l:src.l,bpb:src.bpb,t:src.t};
+  if(src.midi)return{r:src.r,l:src.l,bpb:src.bpb,t:src.t,scroll:src.scroll||0,col:src.col||null};
   if(src.own)return{r:src.r,rEasy:src.rEasy,l:src.l||null,bpb:src.bpb||2,t:src.t||60};
   const r=parseText(src.r,0);if(!r.length)throw new Error('Keine Noten in der rechten Hand');
   return{r,l:src.l?parseText(src.l,0):null,bpb:src.bpb||4,pick:src.pick||0,t:src.t||100};
@@ -762,7 +776,7 @@ $('tSave').onclick=()=>{const name=($('tName').value||'Mein Lied').trim(),obj={r
 
 /* ================= Übungsmodus: Zustand ================= */
 let songName='',base=null,level=1,hand='R',ev=[],steps=[],cur=-1,t=0,endT=0,pi=0,paused=false,demo=false,waiting=false,finished=false,ok=0,bad=0;
-let streak=0,best=0,parts=[],beams=[],rhythm=0,waitStart=0;
+let medD=1,streak=0,best=0,parts=[],beams=[],rhythm=0,waitStart=0;
 let lo=21,hi=108,geo=null,flashes={},lastFrame=0,scrollTarget=null,msgT=0;
 const isAct=n=>hand==='B'||n.h===hand;
 let speed=70;try{speed=Math.min(100,Math.max(30,+localStorage.getItem('kt-speed')||70))}catch(e){}
@@ -772,7 +786,7 @@ function soundOn(){return input!=='mic'||$('accomp').checked}
 function openSong(name){
   stopPreview();
   try{base=toBase(srcOf(name))}catch(e){alertBox(e.message);return}
-  songName=name;$('ttl').textContent=name;setTheme(name);
+  songName=name;$('ttl').textContent=name;setTheme(name);if(base.scroll)setSpeed(100);
   $('home').classList.remove('on');$('play').classList.add('on');
   prepare();
 }
@@ -780,7 +794,7 @@ function prepare(){
   const lv=buildLevel(base,level);
   ev=[...lv.r.map(n=>({...n,h:'R'})),...lv.l.map(n=>({...n,h:'L'}))].sort((a,b)=>a.s-b.s||a.m-b.m);
   steps=[];for(const n of ev){const last=steps[steps.length-1];if(last&&Math.abs(last.s-n.s)<0.01)last.notes.push(n);else steps.push({s:n.s,notes:[n]})}
-  endT=Math.max(...ev.map(n=>n.s+n.d));
+  endT=Math.max(...ev.map(n=>n.s+n.d));{const ds=ev.map(n=>n.d).sort((p,q)=>p-q);medD=Math.max(0.15,ds[ds.length>>1]||1)}
   fitSong();restart();
 }
 function restart(){
@@ -842,6 +856,10 @@ const cx=$('cv').getContext('2d');
 let COL={R:['#ff3b2f','#ff8a80','#b3241b'],L:['#ff9a2f','#ffc98a','#b3621b']},THEME_H=4;
 const HUES=[4,22,45,140,170,190,210,265,290,320,345];
 function setTheme(name){
+  const src=srcOf(name);
+  if(src&&src.col&&src.col.R){const rgb=c=>`rgb(${c[0]},${c[1]},${c[2]})`,mix=(c,t,k)=>c.map((v,i)=>Math.round(v+(t[i]-v)*k)),mk=c=>c?[rgb(c),rgb(mix(c,[255,255,255],0.45)),rgb(mix(c,[0,0,0],0.55))]:null;
+    const R=src.col.R,L=src.col.L||src.col.Lb||R;COL={R:mk(R),L:mk(L),Rb:mk(src.col.Rb||R),Lb:mk(src.col.Lb||L)};THEME_H=Math.round(hsv(R[0],R[1],R[2]).h);
+    const st=document.documentElement.style;st.setProperty('--R',COL.R[0]);st.setProperty('--L',COL.L[0]);return}
   let h=LIB.findIndex(e=>e.n===name);if(h<0){h=0;for(const ch of name)h=(Math.imul(h,31)+ch.charCodeAt(0))>>>0}
   const H=HUES[h%HUES.length],H2=(H+38)%360;THEME_H=H;
   COL={R:[`hsl(${H},100%,56%)`,`hsl(${H},100%,78%)`,`hsl(${H},90%,34%)`],L:[`hsl(${H2},100%,60%)`,`hsl(${H2},100%,80%)`,`hsl(${H2},90%,34%)`]};
@@ -852,13 +870,14 @@ function rr(x,y,w,h,r){cx.beginPath();if(cx.roundRect)cx.roundRect(x,y,w,h,r);el
 function spark(x,y,c,n,up,big){const now=performance.now();for(let i=0;i<n;i++){const a=up?-Math.PI/2+(Math.random()-.5)*0.9:-Math.PI*(0.1+0.8*Math.random()),v=up?(big?60+Math.random()*160:40+Math.random()*90):120+Math.random()*240;parts.push({x:x+(Math.random()-.5)*8,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,c,b:now,life:up?(big?1200+Math.random()*1200:700+Math.random()*700):500+Math.random()*400,r:big?1+Math.random()*2.4:0.8+Math.random()*1.8,g:up?-20:300,glow:!!big})}}
 function burst(m,hh){const k=geo&&geo.keys[m];if(!k)return;spark(k.x+k.w/2,geo.hitY,COL[hh][0],22+Math.min(30,rhythm*2),false);if(rhythm>=4)spark(k.x+k.w/2,geo.hitY,'#ffffff',6+Math.min(20,rhythm),true,true);beams.push({x:k.x,w:k.w,c:rhythm>=8?'#ffffff':COL[hh][0],b:performance.now()})}
 const PERSP=0.07;
+const colOf=n=>(isBlack(n.m)&&COL[n.h+'b'])||COL[n.h];
 function draw(){
   const {W,H,dpr,keys,kh,hitY,ww}=geo,now=performance.now(),pulse=0.5+0.5*Math.sin(now/180),C0=COL.R[0];
   const stg=$('stage'),vx0=stg.scrollLeft,vx1=vx0+stg.clientWidth,cxv=(vx0+vx1)/2,R=Math.min(1,Math.max(0,(rhythm-3)/12));
   const px=(x,v)=>cxv+(x-cxv)*(1+PERSP*v);
   cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
   cx.fillStyle='#000';cx.fillRect(0,0,W,hitY);
-  const ppb=Math.max(24,hitY/(H<420?9:7));
+  const ppb=base.scroll?Math.max(20,base.scroll*ww):Math.max(24,hitY/(H<420?9:7),46/medD);
   // Raster: Oktav-Linien und Taktlinien
   for(let m=lo;m<=hi;m++){const k=keys[m];if(!k||k.b)continue;const c=pc(m);if(c===0||c===5){cx.fillStyle=c===0?'rgba(255,255,255,.16)':'rgba(255,255,255,.06)';cx.fillRect(k.x,0,1,hitY)}}
   const b0=Math.floor(t);for(let b=b0;b<b0+12;b++){const y=hitY-(b-t)*ppb;if(y<0)break;if(y<=hitY){cx.fillStyle=(b%(base.bpb||4)===0)?'rgba(255,255,255,.09)':'rgba(255,255,255,.035)';cx.fillRect(0,y,W,1)}}
@@ -874,7 +893,7 @@ function draw(){
   for(const n of ev){
     const k=keys[n.m];if(!k)continue;
     const yb=hitY-(n.s-t)*ppb,yt=yb-n.d*ppb+2;if(yt>hitY||yb<0||k.x>vx1+40||k.x+k.w<vx0-40)continue;
-    const act=demo||isAct(n),c=n.hit?['#ffffff','#ffffff','#333']:COL[n.h],isT=tgt&&tgt.act.includes(n)&&!n.hit;
+    const act=demo||isAct(n),c=n.hit?['#ffffff','#ffffff','#333']:colOf(n),isT=tgt&&tgt.act.includes(n)&&!n.hit;
     cx.globalAlpha=act?1:0.3;
     cx.shadowColor=c[0];cx.shadowBlur=act?(10+(isT&&waiting?pulse*14:0)):0;
     const bw=Math.max(5,k.w*(k.b?0.85:0.7)),bx=k.x+(k.w-bw)/2,h=Math.max(8,yb-yt);
@@ -887,8 +906,8 @@ function draw(){
   cx.restore();cx.globalAlpha=1;cx.shadowBlur=0;
   // Tastenzustand
   const lit={};
-  if(tgt&&(waiting||tgt.s-t<0.25))for(const n of tgt.act)if(!n.hit)lit[n.m]={c:COL[n.h][0],f:n.f,dark:COL[n.h][2],strong:true,h:n.h};
-  for(const n of ev)if(n.s<=t&&n.s+n.d>t&&(demo||!isAct(n))&&!lit[n.m])lit[n.m]={c:demo?COL[n.h][0]:COL[n.h][1],f:demo?n.f:0,dark:COL[n.h][2],h:n.h,play:true};
+  if(tgt&&(waiting||tgt.s-t<0.25))for(const n of tgt.act)if(!n.hit)lit[n.m]={c:colOf(n)[0],f:n.f,dark:colOf(n)[2],strong:true,h:n.h};
+  for(const n of ev)if(n.s<=t&&n.s+n.d>t&&(demo||!isAct(n))&&!lit[n.m])lit[n.m]={c:demo?colOf(n)[0]:colOf(n)[1],f:demo?n.f:0,dark:colOf(n)[2],h:n.h,play:true};
   for(const m in lit){const k=keys[m];if(k&&lit[m].play&&Math.random()<0.5)spark(k.x+k.w/2,hitY,lit[m].c,1,true)}
   for(const m in flashes)if(flashes[m].u>now&&keys[m]&&Math.random()<0.6)spark(keys[m].x+keys[m].w/2,hitY,flashes[m].c,1,true);
   // Rhythmus-Glühen: weiße Partikel, mehr je länger du im Takt spielst
@@ -1271,7 +1290,7 @@ $('vidFile').onchange=async e=>{
   $('vidStep2').appendChild($('vidLive'));
   vidEl.currentTime=Math.min(2,vidEl.duration/3||0);await once(vidEl,'seeked');
   const W=vidEl.videoWidth,H=vidEl.videoHeight;
-  vidCal={W,H,yB:0.82,yW:0.93,x0:0,x1:1,nW:52,first:21};
+  vidCal={W,H,yB:0.82,yW:0.93,x0:0,x1:1,nW:52,first:21,yTop:0.78,yBar:0.7};
   $('vidMsg').textContent='Tastatur wird gesucht …';const found=await vidAuto();vidUi();$('vidStep1').hidden=true;$('vidStep2').hidden=false;$('vidMsg').textContent=found?'':'Die Tastatur wurde nicht sicher gefunden – bitte die Linien mit den Reglern auf die Tasten schieben.';vidDraw();
 };
 function vidFrame(){const c=document.createElement('canvas'),s=Math.min(1,960/vidCal.W);c.width=Math.round(vidCal.W*s);c.height=Math.round(vidCal.H*s);c.getContext('2d').drawImage(vidEl,0,0,c.width,c.height);return c}
@@ -1298,7 +1317,7 @@ function vidAnalyze(){
   const guess=[[36,52,21],[25,36,36],[22,32,36],[20,29,36],[15,22,48],[10,15,48]];let nW=null,first=21;
   for(const [bb,nw,fk] of guess)if(Math.abs(nb-bb)<=Math.max(2,bb*0.08)){nW=nw;first=fk;break}
   if(!nW){nW=Math.max(7,Math.min(52,Math.round(nb*52/36)));first=nW>=52?21:36}
-  return{score:len+(nW===52?20:0),cal:{yB:yB/h,yW:yW/h,x0:x0/w,x1:(x1+1)/w,nW,first}};
+  return{score:len+(nW===52?20:0),cal:{yB:yB/h,yW:yW/h,x0:x0/w,x1:(x1+1)/w,nW,first,yTop:b.start/h,yBar:Math.max(0.03,b.start/h-0.07)}};
 }
 async function vidAuto(){
   const v=vidEl,d=v.duration||10;let best=null,bestT=Math.min(2,d/3);
@@ -1309,15 +1328,15 @@ async function vidAuto(){
 }
 function vidUi(){
   const c=vidCal;
-  $('vX0').value=c.x0*1000;$('vX1').value=c.x1*1000;$('vYB').value=c.yB*1000;$('vYW').value=c.yW*1000;$('vNW').value=c.nW;
+  $('vBar').value=c.yBar*1000;$('vX0').value=c.x0*1000;$('vX1').value=c.x1*1000;$('vYB').value=c.yB*1000;$('vYW').value=c.yW*1000;$('vNW').value=c.nW;
   const opts=[];for(let m=21;m<=72;m++)if(!isBlack(m))opts.push(`<option value="${m}"${m===c.first?' selected':''}>${nn(m)}</option>`);$('vFirst').innerHTML=opts.join('');
 }
-['vX0','vX1','vYB','vYW','vNW','vFirst'].forEach(id=>$(id).addEventListener('input',()=>{const c=vidCal;c.x0=+$('vX0').value/1000;c.x1=+$('vX1').value/1000;c.yB=+$('vYB').value/1000;c.yW=+$('vYW').value/1000;c.nW=Math.max(7,Math.min(52,+$('vNW').value||52));c.first=+$('vFirst').value;vidDraw()}));
+['vBar','vX0','vX1','vYB','vYW','vNW','vFirst'].forEach(id=>$(id).addEventListener('input',()=>{const c=vidCal;c.yBar=+$('vBar').value/1000;c.x0=+$('vX0').value/1000;c.x1=+$('vX1').value/1000;c.yB=+$('vYB').value/1000;c.yW=+$('vYW').value/1000;c.nW=Math.max(7,Math.min(52,+$('vNW').value||52));c.first=+$('vFirst').value;vidDraw()}));
 $('vidAutoBtn').onclick=async()=>{await vidAuto();vidUi();vidDraw()};
 $('vidNext').onclick=async()=>{const v=vidEl;if(!v)return;v.currentTime=(v.currentTime+Math.max(3,v.duration*0.13))%v.duration;await once(v,'seeked');vidDraw()};
 function vidKeys(w,h){
   const c=vidCal,keys=[],ww=(c.x1-c.x0)*w/c.nW;let m=c.first,i=0;
-  while(i<c.nW&&m<=108){if(!isBlack(m)){keys.push({m,x:c.x0*w+(i+0.5)*ww,y:c.yW*h,b:false,hw:ww*0.25});if(m+1<=108&&isBlack(m+1)&&i<c.nW-1)keys.push({m:m+1,x:c.x0*w+(i+1)*ww,y:c.yB*h,b:true,hw:ww*0.15});i++}m++}
+  while(i<c.nW&&m<=108){if(!isBlack(m)){keys.push({m,x:c.x0*w+(i+0.5)*ww,y:c.yW*h,yb:c.yBar*h,b:false,hw:ww*0.25});if(m+1<=108&&isBlack(m+1)&&i<c.nW-1)keys.push({m:m+1,x:c.x0*w+(i+1)*ww,y:c.yB*h,yb:c.yBar*h,b:true,hw:ww*0.15});i++}m++}
   return keys;
 }
 function vidDraw(){
@@ -1325,6 +1344,7 @@ function vidDraw(){
   const c=vidCal;g.lineWidth=Math.max(2,w/400);
   g.strokeStyle='#ff3b3b';g.beginPath();g.moveTo(0,c.yB*h);g.lineTo(w,c.yB*h);g.stroke();
   g.strokeStyle='#3b8bff';g.beginPath();g.moveTo(0,c.yW*h);g.lineTo(w,c.yW*h);g.stroke();
+  g.strokeStyle='#38e07b';g.beginPath();g.moveTo(0,c.yBar*h);g.lineTo(w,c.yBar*h);g.stroke();
   g.strokeStyle='#ffd400';for(const x of[c.x0,c.x1]){g.beginPath();g.moveTo(x*w,c.yB*h-h*0.08);g.lineTo(x*w,c.yW*h+h*0.03);g.stroke()}
   for(const k of vidKeys(w,h)){g.fillStyle=k.b?'#ff3b3b':'#3b8bff';g.beginPath();g.arc(k.x,k.y,Math.max(2,w/300),0,7);g.fill()}
   $('vidInfo').textContent=`${c.nW} weiße Tasten, ganz links: ${nn(c.first)}`;
@@ -1332,17 +1352,27 @@ function vidDraw(){
 $('vidGo').onclick=async()=>{
   const c=vidCal,v=vidEl;if(!v)return;
   const samp=document.createElement('canvas'),s=Math.min(1,960/c.W);samp.width=Math.round(c.W*s);samp.height=Math.round(c.H*s);const g=samp.getContext('2d',{willReadFrequently:true});
-  const keys=vidKeys(samp.width,samp.height),K=keys.length,times=[],cols=keys.map(()=>[]);
+  const wwS=(c.x1-c.x0)*samp.width/c.nW,keys=vidKeys(samp.width,samp.height),K=keys.length,times=[],cols=keys.map(()=>[]),colsB=keys.map(()=>[]);
   const scan={stop:false};vidScan=scan;
   $('vidGo').disabled=true;$('vidBar').style.width='0%';$('vidMsg').textContent='Video wird ausgelesen … Bitte die App offen lassen.';
-  const rate=$('vidFast').checked?2:1;const rows={};for(const k of keys)rows[Math.round(k.y)]=1;let lastT=-1;
+  const rate=$('vidFast').checked?2:1;const rows={};for(const k of keys){rows[Math.round(k.y)]=1;rows[Math.round(k.yb)]=1}let lastT=-1;
   const sample=t=>{
     if(t===lastT)return;lastT=t;g.drawImage(v,0,0,samp.width,samp.height);const cache={};
     for(const y in rows)cache[y]=g.getImageData(0,Math.max(0,+y-1),samp.width,3).data;
     times.push(t);
     keys.forEach((k,i)=>{const row=cache[Math.round(k.y)],x0=Math.max(0,Math.round(k.x-k.hw)),x1=Math.min(samp.width-1,Math.round(k.x+k.hw));let r=0,gg=0,b=0,n=0;
       for(let yy=0;yy<3;yy++)for(let x=x0;x<=x1;x++){const j=(yy*samp.width+x)*4;r+=row[j];gg+=row[j+1];b+=row[j+2];n++}
-      cols[i].push(r/n,gg/n,b/n)});
+      cols[i].push(r/n,gg/n,b/n);
+});
+    // Balken-Zeile: helle Abschnitte suchen und über ihre Mitte der nächsten Taste zuordnen
+    {const yb=Math.round(keys[0].yb),row=cache[yb],W=samp.width,mx=new Float32Array(W),rc=new Float32Array(W*3);
+     for(let x=0;x<W;x++){let r=0,gg=0,b=0;for(let yy=0;yy<3;yy++){const j=(yy*W+x)*4;r+=row[j];gg+=row[j+1];b+=row[j+2]}rc[x*3]=r/3;rc[x*3+1]=gg/3;rc[x*3+2]=b/3;mx[x]=Math.max(r,gg,b)/3}
+     const sorted=Array.from(mx).sort((p,q)=>p-q),bg=sorted[W>>1],thr=bg+60,hit=new Map();
+     for(let x=0;x<W;){if(mx[x]<=thr){x++;continue}let x2=x;while(x2<W&&mx[x2]>thr)x2++;const wd=x2-x;
+       if(wd>=wwS*0.3&&wd<=wwS*1.4){const cx=(x+x2-1)/2;let bi=-1,bd=1e9;keys.forEach((k,i)=>{const d=Math.abs(k.x-cx);if(d<bd){bd=d;bi=i}});
+         if(bd<wwS*0.35){let r=0,gg=0,b=0;for(let q=x+Math.floor(wd/4);q<x2-Math.floor(wd/4);q++){r+=rc[q*3];gg+=rc[q*3+1];b+=rc[q*3+2]}const n=Math.max(1,x2-x-2*Math.floor(wd/4));hit.set(bi,[r/n,gg/n,b/n])}}
+       x=x2}
+     keys.forEach((k,i)=>{const c=hit.get(i);if(c)colsB[i].push(c[0],c[1],c[2]);else colsB[i].push(0,0,0)})}
   };
   v.pause();v.currentTime=0;await once(v,'seeked');v.playbackRate=rate;
   const done=new Promise(res=>{v.onended=res});
@@ -1350,26 +1380,31 @@ $('vidGo').onclick=async()=>{
     if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(loop);else requestAnimationFrame(loop)};
   try{await v.play()}catch(err){$('vidMsg').textContent='Das Video ließ sich nicht abspielen. Tippe nochmal auf „Auslesen starten“.';$('vidGo').disabled=false;return}
   loop();await done;if(scan.stop)return;
-  vidFinish(keys,times,cols,v.duration);
+  vidFinish(keys,times,cols,v.duration,colsB);
 };
-function vidFinish(keys,times,cols,dur){
-  $('vidGo').disabled=false;const N=times.length,ev=[];
+function vidFinish(keys,times,cols,dur,colsB){
+  $('vidGo').disabled=false;const N=times.length;
   const med=(arr,ch)=>{const x=[];for(let i=ch;i<arr.length;i+=3)x.push(arr[i]);x.sort((p,q)=>p-q);return x[x.length>>1]||0};
-  keys.forEach((k,i)=>{
-    const c=cols[i],base=[med(c,0),med(c,1),med(c,2)],T=k.b?60:26;
+  const extract=(src,bar)=>{const out=[];keys.forEach((k,i)=>{
+    const c=src[i],base=[med(c,0),med(c,1),med(c,2)],bmax=Math.max(...base),T=bar?45:(k.b?60:26);
     let on=false,cnt=0,t0=0,sj=0,acc=[0,0,0,0];
     for(let j=0;j<N;j++){
-      const r=c[j*3],g=c[j*3+1],b=c[j*3+2],d=Math.hypot(r-base[0],g-base[1],b-base[2]);
-      // weiße Taste: farbig oder deutlich anders; schwarze Taste: deutlich heller/farbig
-      const lit=d>T&&(k.b?Math.max(r,g,b)>base[0]+40||Math.max(r,g,b)-Math.min(r,g,b)>50:true);
+      const r=c[j*3],g=c[j*3+1],b=c[j*3+2],d=Math.hypot(r-base[0],g-base[1],b-base[2]),mx=Math.max(r,g,b);
+      const lit=bar?(r+g+b>0):(d>T&&(k.b?mx>base[0]+40||mx-Math.min(r,g,b)>50:true));
       if(lit){if(!on){cnt++;if(cnt>=2){on=true;t0=times[j-1];sj=j}}if(on){acc[0]+=r;acc[1]+=g;acc[2]+=b;acc[3]++}}
-      else{cnt=0;if(on){on=false;ev.push({m:k.m,sj,s:t0,e:times[j],c:acc[3]?[acc[0]/acc[3],acc[1]/acc[3],acc[2]/acc[3]]:null});acc=[0,0,0,0]}}
+      else{cnt=0;if(on){on=false;out.push({m:k.m,sj,s:t0,e:times[j],c:acc[3]?[acc[0]/acc[3],acc[1]/acc[3],acc[2]/acc[3]]:null});acc=[0,0,0,0]}}
     }
-    if(on)ev.push({m:k.m,sj,s:t0,e:dur,c:acc[3]?[acc[0]/acc[3],acc[1]/acc[3],acc[2]/acc[3]]:null});
-  });
-  // Überblendungen (Intro/Outro, Blitze): viele Tasten gehen gleichzeitig an -> verwerfen
-  {const cnt={};for(const e of ev){cnt[e.sj]=(cnt[e.sj]||0)+1;cnt[e.sj+1]=(cnt[e.sj+1]||0)+1}
-   for(let i=ev.length-1;i>=0;i--)if(cnt[ev[i].sj]>=10||ev[i].sj<=2||ev[i].e-ev[i].s>20)ev.splice(i,1)}
+    if(on)out.push({m:k.m,sj,s:t0,e:dur,c:acc[3]?[acc[0]/acc[3],acc[1]/acc[3],acc[2]/acc[3]]:null});
+  });return out};
+  const clean=ev=>{const cnt={};for(const e of ev){cnt[e.sj]=(cnt[e.sj]||0)+1;cnt[e.sj+1]=(cnt[e.sj+1]||0)+1}
+    for(let i=ev.length-1;i>=0;i--)if(cnt[ev[i].sj]>=10||ev[i].sj<=2||ev[i].e-ev[i].s>20)ev.splice(i,1);return ev};
+  const evK=clean(extract(cols,false)),evB=colsB?clean(extract(colsB,true)):[];
+  // Bevorzugt die fallenden Balken (zeigen Lücken zwischen gleichen Tönen und echte Farben), sonst die Tasten
+  const useBar=evB.length>=evK.length*0.7&&evB.length>=5,ev=useBar?evB:evK;
+  // Fallgeschwindigkeit aus dem Video: Abstand Balken-Linie -> Tastatur geteilt durch Zeitversatz
+  let scroll=0;
+  if(useBar&&evK.length){const dts=[];for(const e of evB){let best=null;for(const k of evK)if(k.m===e.m&&k.s>e.s&&k.s-e.s<6&&(!best||k.s<best.s))best=k;if(best)dts.push(best.s-e.s)}
+    if(dts.length>5){dts.sort((p,q)=>p-q);const dt=dts[dts.length>>1],wwV=(vidCal.x1-vidCal.x0)*vidCal.W/vidCal.nW,dist=(vidCal.yTop-vidCal.yBar)*vidCal.H;if(dt>0.05)scroll=dist/dt/wwV}}
   if(ev.length<5){$('vidMsg').textContent='Es wurden kaum leuchtende Tasten gefunden. Prüf, ob die rote Linie über den schwarzen und die blaue über den weißen Tasten liegt, und dass die Punkte auf den Tasten sitzen.';return}
   // Hände nach Farbe trennen. Tutorials färben pro Hand weiße und schwarze Tasten oft unterschiedlich
   // (z. B. gelb/grün und mint/blau) – deshalb weiße und schwarze Tasten getrennt gruppieren und dann über den Farbton zuordnen.
@@ -1393,9 +1428,14 @@ function vidFinish(keys,times,cols,dur){
   }
   if(!two)ev.forEach(e=>(e.m>=60?R:L).push(e));
   const t0=Math.min(...ev.map(e=>e.s)),q=x=>Math.round(x*20)/20;
-  const voice=(arr,top)=>{arr=arr.map(e=>({m:e.m,s:q(e.s-t0),d:Math.max(0.1,q(e.e-e.s))})).sort((a,b)=>a.s-b.s||(top?b.m-a.m:a.m-b.m));const out=[];for(const n of arr){const l=out[out.length-1];if(l&&n.s-l.s<0.06)continue;out.push(n)}out.forEach((n,i)=>{const nx=out[i+1];if(nx&&n.s+n.d>nx.s)n.d=Math.max(0.1,nx.s-n.s)});return out};
-  R=voice(R,true);L=voice(L,false);if(!R.length){R=L;L=[]}
-  save(vidName,{midi:1,r:R,l:L.length?L:null,bpb:4,t:60});
+  const voice=(arr,top)=>{arr=arr.map(e=>({m:e.m,s:q(e.s-t0),d:Math.max(0.1,q(e.e-e.s))})).sort((a,b)=>a.s-b.s||(top?b.m-a.m:a.m-b.m));
+    // Akkorde behalten: Töne, die fast gleichzeitig beginnen, auf denselben Zeitpunkt legen
+    let gs=null;for(const n of arr){if(gs!==null&&n.s-gs<0.08)n.s=gs;else gs=n.s}
+    const seen=new Set();return arr.filter(n=>{const k=n.m+'@'+n.s;if(seen.has(k))return false;seen.add(k);return true})};
+  const RR=R,LL=L;R=voice(R,true);L=voice(L,false);if(!R.length){R=L;L=[]}
+  const avgC=list=>{const L2=list.filter(e=>e.c);if(!L2.length)return null;return[0,1,2].map(k=>Math.round(L2.reduce((s,e)=>s+e.c[k],0)/L2.length))};
+  const col=two?{R:avgC(RR.filter(e=>!isBlack(e.m))),Rb:avgC(RR.filter(e=>isBlack(e.m))),L:avgC(LL.filter(e=>!isBlack(e.m))),Lb:avgC(LL.filter(e=>isBlack(e.m)))}:null;
+  save(vidName,{midi:1,r:R,l:L.length?L:null,bpb:4,t:60,off:t0,raw:ev.length,scroll:Math.round(scroll*100)/100,col,src:useBar?'bar':'key'});
   $('vidMsg').textContent=`Fertig: ${R.length} Töne rechts, ${L.length} links erkannt${two?' (Hände nach Farbe getrennt)':''}.`;
   $('vidGo').hidden=true;$('vidOpen').hidden=false;
   $('vidOpen').onclick=()=>{$('dVid').classList.remove('on');$('vidGo').hidden=false;$('vidOpen').hidden=true;renderCards();openSong(vidName)};
