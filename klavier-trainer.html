@@ -108,15 +108,20 @@ h2{font-size:20px;margin:28px 0 10px}
   .ctrl #micBtn{width:auto;padding:0 14px;border-radius:24px;white-space:nowrap;font-size:15px}.ctrl #micBtn span{display:inline}
 }
 /* YouTube */
+.steps{margin:0;padding:0;list-style:none;display:grid;gap:14px}.steps li{display:grid;gap:6px}.steps button{width:100%}
 #ytBox #ytHolder,#dAna #ytHolder{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}
 #ytHolder iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 a.ytbtn{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:12px;background:#ff2e2e;color:#fff;font-weight:800;text-decoration:none}
 #ytLink{background:var(--bg)}
 /* Video auslesen */
-.vidlive{display:block;width:100%;max-height:170px;background:#000;border-radius:10px;margin-top:8px}
+.vidlive{display:block;}
+#vidStep2 .vidlive{position:fixed;left:0;bottom:0;width:2px!important;height:2px;opacity:.01;pointer-events:none}
+.vidlive{width:100%;max-height:170px;background:#000;border-radius:10px;margin-top:8px}
 .vgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 16px}
 .vgrid label{display:grid;gap:2px;font-size:14px;color:var(--mute)}
 .xa .covbtn.del{border-color:#6b2b2b;color:#ff9a9a}.xa .covbtn.del.ask{background:#b3261e;color:#fff;border-color:#b3261e}
+/* Ton-Knopf */
+#sndBtn .x{display:none}#sndBtn.off .x{display:inline}#sndBtn.off .w{display:none}#sndBtn.off{opacity:.6}
 /* kompaktere Spielansicht */
 .qt{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:22px;background:var(--card);overflow:hidden;flex:none}
 .qt button{border:0;background:none;min-height:40px;min-width:36px;padding:0;font-size:20px;font-weight:800}
@@ -158,6 +163,49 @@ a.ytbtn{display:flex;align-items:center;justify-content:center;min-height:46px;b
 .dlg .box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;max-width:560px;width:100%;display:grid;gap:10px}
 .dlg h3{margin:0;font-size:22px}
 textarea{width:100%;min-height:80px;font:15px/1.4 ui-monospace,monospace;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px}
+/* ---------- Neues Startseiten-Design ---------- */
+#home{padding-bottom:110px!important}
+.hello{display:block;font-size:13px;font-weight:700;color:#9b9ba3;letter-spacing:.02em}
+.hbar h1{font-size:clamp(26px,7vw,36px)!important}
+#searchRow input{margin:4px 0 14px}
+.sec{display:flex;align-items:baseline;gap:10px;font:800 21px/1.2 "DM Sans",system-ui,sans-serif!important;margin:26px 0 10px!important;letter-spacing:0!important}
+.sec small{font-size:14px;color:#8e8e93;font-weight:600}
+.sec .more{margin-left:auto;min-height:32px;padding:0 4px;background:none;border:0;color:#b9b9c0;font-size:14px;font-weight:700}
+.row{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(132px,38vw,170px);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin:0 calc(-1*max(4vw,16px));padding-left:max(4vw,16px);padding-right:max(4vw,16px);scrollbar-width:none}
+.row::-webkit-scrollbar{display:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px}
+.tile{all:unset;box-sizing:border-box;display:grid;gap:3px;align-content:start;scroll-snap-align:start;cursor:pointer;position:relative;min-width:0}
+.tile .cov{width:100%;height:auto;aspect-ratio:1;border-radius:16px;box-shadow:0 8px 24px #0008,inset 0 0 0 1px #ffffff14}
+.tile .cov span{font-size:34px;right:10px;top:6px}
+.tile.big .cov{aspect-ratio:1}
+.tile b{font-size:15px;line-height:1.25;margin-top:6px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.tile .ta{font-size:13px;color:#9b9ba3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .tm{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}.tile .tm span{margin:0}
+.tile:focus-visible .cov{outline:3px solid #fff;outline-offset:2px}
+.tile.playing .cov{box-shadow:0 0 0 2px hsl(var(--sh),100%,60%),0 0 24px hsl(var(--sh),100%,50%)}
+.tfav{position:absolute;left:8px;top:8px;color:#ff4d6d;font-size:16px;text-shadow:0 1px 4px #000}
+.tpl{position:absolute;right:8px;top:calc(min(38vw,170px) - 34px);background:hsl(var(--sh),100%,60%);color:#000;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font-weight:800}
+.grid .tpl{top:auto;bottom:auto}
+.bnav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));display:flex;gap:4px;padding:6px;border-radius:30px;background:#1a1a1dcc;border:1px solid #2c2c30;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);z-index:5;width:min(440px,calc(100% - 28px))}
+.bnav button{flex:1;border:0;background:none;border-radius:24px;min-height:48px;display:flex;align-items:center;justify-content:center;gap:7px;color:#9b9ba3;font-weight:700;font-size:14px;padding:0 6px}
+.bnav button.on{background:#fff;color:#000}
+.bnav .ic{width:19px;height:19px}
+#play.on~*.bnav,#play.on .bnav{display:none}
+.sheetdlg{place-items:end center;padding:0}
+.sheetbox{border-radius:24px 24px 0 0!important;max-width:560px!important;padding:10px 18px calc(18px + env(safe-area-inset-bottom))!important;gap:12px!important;animation:sheetup .28s ease;background:linear-gradient(180deg,hsla(var(--sh,4),60%,18%,1),#141416 55%)!important}
+#sheet{display:grid;gap:12px}
+@keyframes sheetup{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.grab{width:40px;height:5px;border-radius:3px;background:#ffffff40;margin:0 auto 4px}
+.shead{display:grid;grid-template-columns:96px minmax(0,1fr) 44px;gap:14px;align-items:center}
+.shead .cov{width:96px;height:96px;border-radius:14px}
+.shead b{font-size:21px;line-height:1.15;display:block}
+.shead>div>span{color:#c0c0c6;font-size:14px;display:block;margin:2px 0 6px}
+.bigbtn{min-height:54px!important;font-size:18px!important;border-radius:16px!important;background:hsl(var(--sh,4),100%,60%)!important;border:0!important;color:#0c0606!important;font-weight:800}
+.wide{width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.slinks{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}
+.slinks a,.lnk{background:none!important;border:0!important;padding:8px 0!important;min-height:0!important;color:#d6d6dc!important;font-size:14px!important;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.lnk.del{color:#ff9a9a!important}.lnk.del.ask{color:#fff!important;background:#b3261e!important;border-radius:10px!important;padding:8px 12px!important;text-decoration:none}
 /* ---------- Home im Listen-Stil ---------- */
 .hero2{position:relative;height:230px;border-radius:22px;overflow:hidden;margin:4px 0 16px;background:#0b0b0d;border:1px solid #232327}
 .slide{position:absolute;inset:0;opacity:0;transition:opacity 1.4s ease;pointer-events:none;background:radial-gradient(120% 120% at 85% 10%,hsla(var(--h),90%,45%,.55),rgba(0,0,0,0) 60%),linear-gradient(135deg,hsl(var(--h),55%,12%),#060607 70%)}
@@ -236,16 +284,17 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:45vh;pointe
 <!-- ===================== HOME ===================== -->
 <section id="home" class="screen on">
   <header class="hbar">
-    <h1>Lieder</h1>
+    <div><span class="hello">Klavier-Trainer</span><h1>Was spielst du heute?</h1></div>
     <div class="pills"><button id="menuBtn" aria-label="Menü: eigene Lieder laden"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button id="searchBtn" aria-label="Suchen"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button></div>
   </header>
-  <div id="searchRow" hidden><input type="text" id="q" placeholder="Lied suchen – z. B. Unravel, Einaudi, verträumt" aria-label="Lieder suchen"></div>
+  <div id="searchRow"><input type="text" id="q" placeholder="Lied suchen – z. B. Unravel, Einaudi, verträumt" aria-label="Lieder suchen"></div>
   <div class="banner" id="secBanner" hidden><b>Mikrofon gesperrt:</b> Du hast die Datei direkt vom Handy oder in einer Vorschau geöffnet, dort sperrt das Handy das Mikrofon immer. So geht's: Datei in „Dateien“ sichern → in Safari bzw. Chrome <b>tiiny.host</b> öffnen → Datei hochladen → den https-Link öffnen → „Mikro an“ → Erlauben. Tippen auf die Tasten geht auch ohne.</div>
   <section class="hero2" id="hero" aria-label="Empfehlungen"><div class="slides" id="slides"></div><div class="hdots" id="hdots"></div></section>
-  <div class="tabs" id="tabs"><button data-v="all" class="on"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h9M4 12h9M4 17h6M17 5v11"/><circle cx="15" cy="16" r="2.5"/></svg>Alle</button><button data-v="fav"><svg class="ic" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-9.2-9A5 5 0 0 1 12 6a5 5 0 0 1 9.2 5C19 15.6 12 20 12 20z"/></svg>Favoriten</button><button data-v="imp"><svg class="ic" viewBox="0 0 24 24"><path d="M12 4v10M8 10l4 4 4-4M5 15v4h14v-4"/></svg>Importe</button></div>
+
   <div class="filters"><label class="pill"><select id="fGenre" aria-label="Genre"></select></label><label class="pill"><select id="fLvl" aria-label="Schwierigkeit"><option value="">Schwierigkeit</option><option value="1">Leicht</option><option value="2">Mittel</option><option value="3">Schwer</option></select></label></div>
   <div id="list"></div>
-  <p class="hint" style="margin-top:28px">App-Version 13 · Einmal tippen = Hörprobe, nochmal tippen = Spielen. Lieder mit „MIDI nötig“ sind urheberrechtlich geschützt: Über ☰ lädst du MIDI-Dateien (auch viele auf einmal) oder lässt Audio analysieren.</p>
+  <nav class="bnav" id="tabs" aria-label="Bereiche"><button data-v="all" class="on"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h9M4 12h9M4 17h6M17 5v11"/><circle cx="15" cy="16" r="2.5"/></svg>Entdecken</button><button data-v="fav"><svg class="ic" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-9.2-9A5 5 0 0 1 12 6a5 5 0 0 1 9.2 5C19 15.6 12 20 12 20z"/></svg>Favoriten</button><button data-v="imp"><svg class="ic" viewBox="0 0 24 24"><path d="M12 4v10M8 10l4 4 4-4M5 15v4h14v-4"/></svg>Importe</button></nav>
+  <p class="hint" style="margin-top:28px">App-Version 16 · Lied antippen = Hörprobe + Details. Lieder mit „MIDI nötig“ sind urheberrechtlich geschützt: Über ☰ lädst du MIDI-Dateien (auch viele auf einmal) oder lässt Audio analysieren.</p>
   <input type="file" id="covFile" accept="image/*" hidden>
   <input type="file" id="audioFile" hidden>
   <input type="file" id="file" accept=".mid,.midi,audio/midi,audio/x-midi" multiple hidden>
@@ -265,7 +314,7 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:45vh;pointe
     <label><input type="checkbox" id="pianoOnly" checked> Nur Klavier hören (Sprache ignorieren)</label>
     <label><input type="checkbox" id="oct"> Oktave egal (Mikrofon)</label>
     <label>Mikro-Empfindlichkeit <input type="range" id="sens" min="1" max="10" value="7"></label>
-    <label><input type="checkbox" id="accomp"> Begleitung hörbar bei Mikrofon (mit Kopfhörern)</label>
+    <input type="checkbox" id="accomp" hidden><span class="hint">Tipp: Mit Mikrofon und Ton an am besten Kopfhörer benutzen.</span>
     <span class="tempo"><button id="fitBtn">Lied einpassen</button><button id="allBtn">Alle 88 Tasten</button></span>
     <span class="tempo">Zoom <button id="zOut" aria-label="Herauszoomen">−</button><b id="zoomV">100 %</b><button id="zIn" aria-label="Hineinzoomen">+</button></span>
   </div>
@@ -283,30 +332,34 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:45vh;pointe
     <span class="qt" aria-label="Tempo"><button id="qDown" aria-label="5 % langsamer">−</button><b id="qV">70%</b><button id="qUp" aria-label="5 % schneller">+</button></span>
     <button id="pauseBtn" class="ib" aria-label="Pause"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg><span>Pause</span></button>
     <button id="restartBtn" class="ib" aria-label="Neustart"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4"/></svg><span>Neustart</span></button>
-    <button id="hearBtn" class="ib" aria-label="Ton anhören"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg><span>Ton anhören</span></button>
+    <button id="sndBtn" class="ib" aria-label="Ton an/aus" aria-pressed="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="w" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path class="x" d="M16 9l5 6M21 9l-5 6"/></svg><span>Ton an</span></button>
+    <button id="hearBtn" class="ib" aria-label="Note vorspielen"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span>Note vorspielen</span></button>
     <button id="demoBtn" class="ib" aria-label="Vorspielen"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/></svg><span>Vorspielen</span></button>
   </div>
 </section>
 
 <!-- ===================== DIALOGS ===================== -->
+<div class="dlg sheetdlg" id="dSong"><div class="box sheetbox"><div class="grab"></div><div id="sheet"></div><button class="wide" id="sheetClose">Schließen</button></div></div>
 <div class="dlg" id="dMenu"><div class="box">
   <h3>Eigene Lieder</h3>
   <button id="ownMidi">MIDI-Dateien laden (auch mehrere)</button>
   <button id="ownAudio">Audio/Video analysieren</button>
   <button id="ownVid" class="pri">🎹 Video-Tutorial auslesen</button>
-  <button id="ownYt">Von YouTube umwandeln</button>
+  <button id="ownYt">▶ Aus YouTube-Video lernen</button>
   <button id="ownRec">Mit Mikrofon aufnehmen</button>
   <button id="ownText">Noten eingeben</button>
   <button id="menuClose">Schließen</button>
 </div></div>
 <div class="dlg" id="dYt"><div class="box">
-  <h3 id="ytTitle">Lied von YouTube</h3>
-  <div class="hint">1. Such ein <b>Piano-Cover</b> (nur Klavier, ohne Gesang klappt es am besten). 2. In YouTube auf <b>Teilen → Link kopieren</b>. 3. Hier einfügen, „Aufnahme starten“ tippen und dann im Video auf ▶ – das Mikrofon hört mit.</div>
-  <a class="ytbtn" id="ytSearch" href="https://www.youtube.com" target="_blank" rel="noopener">1 · Auf YouTube suchen</a>
-  <div class="own"><input type="text" id="ytLink" placeholder="2 · YouTube-Link hier einfügen" aria-label="YouTube-Link" style="flex:1 1 200px"><button id="ytPaste">Einfügen</button></div>
-  <div id="ytErr" class="badc"></div>
-  <div id="ytBox"></div>
-  <div class="own"><button class="pri" id="ytGo" disabled>3 · Aufnahme starten</button><button id="ytClose">Abbrechen</button></div>
+  <h3 id="ytTitle">Aus YouTube-Video lernen</h3>
+  <div class="hint">Die App schaut sich das Video an – welche Streifen auf welche Taste fallen und wie lang sie sind – und macht daraus dein Lied. Der Ton spielt keine Rolle.</div>
+  <ol class="steps">
+    <li><a class="ytbtn" id="ytSearch" href="https://www.youtube.com" target="_blank" rel="noopener">1 · Tutorial auf YouTube suchen</a><span class="hint">Nimm eins mit fallenden Streifen und ganzer Tastatur (z. B. „Synthesia“ im Titel).</span></li>
+    <li><b>2 · Bildschirmaufnahme machen</b><span class="hint">Video ins Querformat/Vollbild, Kontrollzentrum öffnen → ⏺ Aufnahme, Video von Anfang bis Ende laufen lassen, dann Aufnahme stoppen (roter Punkt oben).</span></li>
+    <li><button class="pri" id="ytRec">3 · Aufnahme auswählen</button><span class="hint">Die App erkennt die Tastatur selbst und liest alles in wenigen Sekunden aus.</span></li>
+  </ol>
+  <div hidden><input type="text" id="ytLink"><button id="ytPaste"></button><div id="ytErr"></div><div id="ytBox"></div><button id="ytGo"></button></div>
+  <div class="own"><button id="ytClose">Schließen</button></div>
 </div></div>
 <div class="dlg" id="dVid"><div class="box" style="max-width:720px;max-height:92dvh;overflow:auto">
   <h3 id="vidTitle">Video-Tutorial auslesen</h3>
@@ -316,8 +369,9 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:45vh;pointe
     <div id="vidLive"></div>
   </div>
   <div id="vidStep2" hidden>
-    <div class="hint">Prüfe: <b style="color:#ff6b6b">Rote Linie</b> über den schwarzen Tasten, <b style="color:#6aa8ff">blaue Linie</b> über dem unteren Teil der weißen Tasten, <b style="color:#ffd400">gelbe Striche</b> am linken und rechten Rand, <b style="color:#38e07b">grüne Linie</b> etwas über der Tastatur, wo die Noten durchfallen (nicht auf Text oder Glitzer). Jeder Punkt soll auf einer Taste sitzen.</div>
     <canvas id="vidCv" style="width:100%;border-radius:10px;margin:8px 0;background:#000"></canvas>
+    <details id="vidAdv"><summary class="hint" style="cursor:pointer;padding:8px 0">Feineinstellung – nur nötig, wenn etwas falsch erkannt wurde</summary>
+    <div class="hint">Prüfe: <b style="color:#ff6b6b">Rote Linie</b> über den schwarzen Tasten, <b style="color:#6aa8ff">blaue Linie</b> über dem unteren Teil der weißen Tasten, <b style="color:#ffd400">gelbe Striche</b> am linken und rechten Rand, <b style="color:#38e07b">grüne Linie</b> etwas über der Tastatur, wo die Noten durchfallen (nicht auf Text oder Glitzer). Jeder Punkt soll auf einer Taste sitzen.</div>
     <div class="vgrid">
       <label>Grüne Linie (fallende Noten)<input type="range" id="vBar" min="0" max="1000" step="1"></label>
       <label>Linker Rand<input type="range" id="vX0" min="0" max="500" step="1"></label>
@@ -327,10 +381,12 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:45vh;pointe
       <label>Anzahl weiße Tasten<input type="number" id="vNW" min="7" max="52" style="min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px;font-size:16px"></label>
       <label>Ganz links ist<select id="vFirst"></select></label>
     </div>
+      <div class="own" style="margin:8px 0"><button id="vidAutoBtn">Automatisch erkennen</button><button id="vidNext">Anderes Standbild</button></div>
+    </details>
     <div class="hint" id="vidInfo"></div>
-    <label class="hint" style="display:flex;gap:8px;align-items:center;margin-top:6px" hidden><input type="checkbox" id="vidFast"> Schneller auslesen (2×)</label>
+    <input type="checkbox" id="vidFast" hidden>
     <div style="height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:8px 0"><i id="vidBar" style="display:block;height:100%;width:0;background:var(--R)"></i></div>
-    <div class="own"><button class="pri" id="vidGo">Auslesen starten</button><button class="pri" id="vidOpen" hidden>▶ Jetzt üben</button><button id="vidAutoBtn">Automatisch erkennen</button><button id="vidNext">Anderes Standbild</button></div>
+    <div class="own"><button class="pri" id="vidGo">Auslesen starten</button><button class="pri" id="vidOpen" hidden>▶ Jetzt üben</button></div>
   </div>
   <p id="vidMsg" style="margin:6px 0 0;font-weight:600"></p>
   <div class="own"><button id="vidClose">Schließen</button></div>
@@ -564,10 +620,16 @@ const LIB=[['Pans Labyrinth – Wiegenlied','Javier Navarrete','verträumt',2,1,
 
 const setLbl=(id,t)=>{const s=$(id).querySelector('span');if(s)s.textContent=t};
 /* ================= Speicher & Lieder ================= */
+// Videos (für den Originalton) im Gerätespeicher ablegen
+const idbOpen=()=>new Promise((res,rej)=>{try{const r=indexedDB.open('kt-media',1);r.onupgradeneeded=()=>r.result.createObjectStore('v');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
+async function idbPut(k,v){try{const db=await idbOpen();await new Promise((res,rej)=>{const tx=db.transaction('v','readwrite');tx.objectStore('v').put(v,k);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})}catch(e){}}
+async function idbGet(k){try{const db=await idbOpen();return await new Promise(res=>{const r=db.transaction('v').objectStore('v').get(k);r.onsuccess=()=>res(r.result||null);r.onerror=()=>res(null)})}catch(e){return null}}
+async function idbDel(k){try{const db=await idbOpen();db.transaction('v','readwrite').objectStore('v').delete(k)}catch(e){}}
+let sndOn=true;try{sndOn=localStorage.getItem('kt-snd')!=='0'}catch(e){}
 function loadSaved(){try{return JSON.parse(localStorage.getItem('kt-songs3')||'{}')}catch(e){return{}}}
 function save(name,obj){const s=loadSaved();s[name]=obj;try{localStorage.setItem('kt-songs3',JSON.stringify(s))}catch(e){}}
 function toBase(src){
-  if(src.midi)return{r:src.r,l:src.l,bpb:src.bpb,t:src.t,scroll:src.scroll||0,col:src.col||null};
+  if(src.midi)return{r:src.r,l:src.l,bpb:src.bpb,t:src.t,scroll:src.scroll||0,col:src.col||null,aoff:src.aoff};
   if(src.own)return{r:src.r,rEasy:src.rEasy,l:src.l||null,bpb:src.bpb||2,t:src.t||60};
   const r=parseText(src.r,0);if(!r.length)throw new Error('Keine Noten in der rechten Hand');
   return{r,l:src.l?parseText(src.l,0):null,bpb:src.bpb||4,pick:src.pick||0,t:src.t||100};
@@ -657,21 +719,21 @@ function pickRecs(){
 function renderHero(){
   heroList=pickRecs();if(!heroList.length){$('hero').hidden=true;return}
   $('slides').innerHTML=heroList.map((e,i)=>{const ready=!!srcOf(e.n),h=hueOf(e.n);let s=0;for(const ch of e.n)s=(Math.imul(s,7)+ch.charCodeAt(0))>>>0;
-    const bars=Array.from({length:7},(_,k)=>{const x=8+k*13+((s>>k)%6),y=10+((s>>(k*2))%40),hh=18+((s>>(k*3))%40);return `<i style="left:${x}%;top:${y}%;height:${hh}%;animation-delay:${-k*0.7}s"></i>`}).join('');
+    const bars=Array.from({length:7},(_,k)=>{const x=8+k*13+((s>>>k)%6),y=10+((s>>>(k*2))%40),hh=18+((s>>>(k*3))%40);return `<i style="left:${x}%;top:${y}%;height:${hh}%;animation-delay:${-k*0.7}s"></i>`}).join('');
     return `<div class="slide${i===heroI?' on':''}" style="--h:${h}" data-i="${i}">
       <div class="sart" aria-hidden="true">${bars}</div>
       <div class="scont"><span class="kick">Empfehlung für dich</span><b>${esc(e.n)}</b><span class="sart2">${esc(e.c)}</span>
       <div class="chips2"><span class="lvl l${e.lv}">${LV[e.lv]}</span><span class="tg">${esc(genreOf(e))}</span><span class="st ${ready?'ok':'no'}">${ready?'Spielbereit':'Noten fehlen'}</span></div>
-      <div class="sbtn">${ready?`<button class="pri" data-a="go" data-n="${esc(e.n)}">▶ Üben</button><button data-a="pv" data-n="${esc(e.n)}">Hörprobe</button>`:`<button class="pri" data-a="vid" data-n="${esc(e.n)}">🎹 Video-Tutorial auslesen</button>`}</div></div></div>`}).join('');
+      <div class="sbtn">${ready?`<button class="pri" data-a="go" data-n="${esc(e.n)}">▶ Üben</button><button data-a="pv" data-n="${esc(e.n)}">Hörprobe</button>`:`<button class="pri" data-a="yt" data-n="${esc(e.n)}">▶ Aus YouTube-Video lernen</button>`}</div></div></div>`}).join('');
   $('hdots').innerHTML=heroList.map((_,i)=>`<button class="${i===heroI?'on':''}" data-d="${i}" aria-label="Empfehlung ${i+1}"></button>`).join('');
   heroStart();
 }
 function heroGo(i){heroI=(i+heroList.length)%heroList.length;[...$('slides').children].forEach((el,k)=>el.classList.toggle('on',k===heroI));[...$('hdots').children].forEach((el,k)=>el.classList.toggle('on',k===heroI))}
 function heroStart(){clearInterval(heroT);heroT=setInterval(()=>{if(!heroHold&&!document.hidden&&$('home').classList.contains('on'))heroGo(heroI+1)},10000)}
 $('hdots').onclick=e=>{const b=e.target.closest('[data-d]');if(b){heroGo(+b.dataset.d);heroStart()}};
-$('hero').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const n=b.dataset.n,ac=b.dataset.a;if(ac==='go')openSong(n);else if(ac==='pv')preview(n);else if(ac==='vid')openVid(n)});
+$('hero').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b){const s=e.target.closest('.slide.on');if(s&&e.target.closest('.scont b, .sart'))openSheet(heroList[+s.dataset.i].n);return}const n=b.dataset.n,ac=b.dataset.a;if(ac==='go')openSong(n);else if(ac==='pv')preview(n);else if(ac==='vid')openVid(n);else if(ac==='yt')openYt(n)});
 {let sx=null;$('hero').addEventListener('pointerdown',e=>{sx=e.clientX;heroHold=true});$('hero').addEventListener('pointerup',e=>{if(sx!=null&&Math.abs(e.clientX-sx)>40){heroGo(heroI+(e.clientX<sx?1:-1));heroStart()}sx=null;heroHold=false});$('hero').addEventListener('pointerleave',()=>{heroHold=false;sx=null})}
-function delSong(n){const s=loadSaved();delete s[n];try{localStorage.setItem('kt-songs3',JSON.stringify(s))}catch(e){}if(pv&&pv.name===n)stopPreview();if(!LIB.some(x=>x.n===n))selName=null;renderCards()}
+function delSong(n){idbDel(n);const s=loadSaved();delete s[n];try{localStorage.setItem('kt-songs3',JSON.stringify(s))}catch(e){}if(pv&&pv.name===n)stopPreview();if(!LIB.some(x=>x.n===n))selName=null;renderCards()}
 const VOLK=['Alle meine Entchen','Hänschen klein','Morgen kommt der Weihnachtsmann','Jingle Bells (Refrain)','Stille Nacht','Greensleeves (traditionell)','Amazing Grace (traditionell)','Auld Lang Syne (traditionell)'];
 const GENRES=['Anime','Film, Serien & Games','Klassik','Modern Piano','Pop','Volks- & Weihnachtslieder','Eigene Lieder'];
 function genreOf(e){
@@ -702,10 +764,17 @@ $('covFile').onchange=e=>{const f=e.target.files[0];if(!f||!covName)return;const
 function cover(n){
   const own=loadCov()[n];if(own&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(own))return `<div class="cov img" style="background-image:url('${own}')" aria-hidden="true"></div>`;
   const h=hueOf(n);let s=0;for(const ch of n)s=(Math.imul(s,7)+ch.charCodeAt(0))>>>0;
-  const bars=[0,1,2].map(i=>{const x=12+((s>>(i*4))%60),y=8+((s>>(i*3+2))%30),hh=14+((s>>(i*5))%26);return `<i style="left:${x}%;top:${y}%;height:${hh}%"></i>`}).join('');
+  const bars=[0,1,2].map(i=>{const x=12+((s>>>(i*4))%60),y=8+((s>>>(i*3+2))%30),hh=14+((s>>>(i*5))%26);return `<i style="left:${x}%;top:${y}%;height:${hh}%"></i>`}).join('');
   return `<div class="cov" style="--h:${h}" aria-hidden="true">${bars}<span>${esc(n.replace(/[^A-Za-zÀ-ÿ0-9]/g,'').slice(0,1).toUpperCase())}</span></div>`;
 }
 const HEART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-9.2-9A5 5 0 0 1 12 6a5 5 0 0 1 9.2 5C19 15.6 12 20 12 20z"/></svg>';
+function tile(e,big){
+  const ready=!!srcOf(e.n),fav=loadFav().includes(e.n),on=pv&&pv.name===e.n;
+  return `<button class="tile${big?' big':''}${on?' playing':''}" data-t="${esc(e.n)}" style="--sh:${hueOf(e.n)}">
+    ${cover(e.n)}${fav?'<span class="tfav" aria-label="Favorit">♥</span>':''}${on?'<span class="tpl">♪</span>':''}
+    <b>${esc(e.n)}</b><span class="ta">${esc(e.c)}</span>
+    <span class="tm"><span class="lvl l${e.lv}">${LV[e.lv]}</span>${ready?'<span class="st ok">Spielbereit</span>':''}</span></button>`;
+}
 function renderCards(){
   const q=$('q').value.trim().toLowerCase(),fg=$('fGenre').value,fl=+$('fLvl').value||0,fav=loadFav(),saved=loadSaved();
   let list=allEntries().filter(e=>{
@@ -713,35 +782,67 @@ function renderCards(){
     if(tab==='imp'&&!saved[e.n])return false;
     if(fg&&genreOf(e)!==fg)return false;if(fl&&e.lv!==fl)return false;
     return !q||(e.n+' '+e.c+' '+e.mood+' '+genreOf(e)).toLowerCase().includes(q)});
-  const groups=GENRES.map(g=>({g,items:list.filter(e=>genreOf(e)===g).sort((a,b)=>(!!srcOf(b.n))-(!!srcOf(a.n)))})).filter(x=>x.items.length);
-  const row=e=>{const ready=!!srcOf(e.n),sel=selName===e.n,on=pv&&pv.name===e.n,isF=fav.includes(e.n);
-    return `<div class="li${sel?' sel':''}${ready?'':' wish'}" style="--sh:${hueOf(e.n)}" data-n="${esc(e.n)}" role="button" tabindex="0">
-      ${cover(e.n)}
-      <div class="meta"><b>${esc(e.n)}</b><span>${esc(e.c)}</span><small><span class="lvl l${e.lv}">${LV[e.lv]}</span><span class="st ${ready?'ok':'no'}">${ready?'Spielbereit':'Noten fehlen'}</span>${sel&&ready?` · ${on?'Hörprobe läuft – ':''}<strong>nochmal tippen zum Spielen</strong>`:''}</small></div>
-      <button class="heart${isF?' on':''}" data-fav="${esc(e.n)}" aria-label="Favorit" aria-pressed="${isF}">${HEART}</button>
-      ${sel?`<div class="xa">${ready?`<button class="pri" data-a="go" data-n="${esc(e.n)}">▶ Spielen</button><button data-a="pv" data-n="${esc(e.n)}">${on?'■ Hörprobe stoppen':'Hörprobe'}</button>`
-        :`<button class="pri" data-a="vid" data-n="${esc(e.n)}">🎹 Video-Tutorial auslesen</button><button data-a="ld" data-n="${esc(e.n)}">MIDI laden</button><button data-a="au" data-n="${esc(e.n)}">Audio analysieren</button><button data-a="yt" data-n="${esc(e.n)}">▶ Von YouTube</button>`}
-        <a href="${yt(e.n+' '+e.c.split(' – ')[0])}" target="_blank" rel="noopener">YouTube-Tutorial</a>${ready?'':`<a class="dl" href="${msc(e.n)}" target="_blank" rel="noopener">⬇ Kostenlose MIDI finden</a><a href="${ytm(e.n)}" target="_blank" rel="noopener">MIDI-Tutorial mit Download (YouTube)</a>`}
-        <button class="covbtn" data-a="cov" data-n="${esc(e.n)}">Bild ändern</button>${saved[e.n]?`<button class="covbtn del${delAsk===e.n?' ask':''}" data-a="del" data-n="${esc(e.n)}">${delAsk===e.n?'Wirklich löschen? Nochmal tippen':'🗑 Lied-Daten löschen'}</button>`:''}${loadCov()[e.n]?`<button class="covbtn" data-a="covx" data-n="${esc(e.n)}">Bild entfernen</button>`:''}</div>`:''}
-    </div>`};
-  let html=groups.map(x=>`<h2>${esc(x.g)}</h2>`+x.items.map(row).join('')).join('');
+  const sortR=x=>x.sort((a,b)=>(!!srcOf(b.n))-(!!srcOf(a.n)));
+  let html='';
+  const flat=q||fg||fl||tab!=='all';
+  $('hero').hidden=flat;
+  if(flat){
+    const title=tab==='fav'?'Favoriten':tab==='imp'?'Deine Importe':q?`Suche: „${esc($('q').value.trim())}“`:(fg||LV[fl]||'Lieder');
+    html=`<h2 class="sec">${title} <small>${list.length}</small></h2><div class="grid">${sortR(list).map(e=>tile(e)).join('')}</div>`;
+  }else{
+    let rec=[];try{rec=JSON.parse(localStorage.getItem('kt-recent')||'[]').map(n=>allEntries().find(e=>e.n===n)).filter(Boolean)}catch(e){}
+    if(rec.length)html+=`<h2 class="sec">Weiter üben</h2><div class="row">${rec.map(e=>tile(e,true)).join('')}</div>`;
+    for(const g of GENRES){const items=sortR(list.filter(e=>genreOf(e)===g));if(!items.length)continue;
+      html+=`<h2 class="sec">${esc(g)} <button class="more" data-g="${esc(g)}">Alle ${items.length} ›</button></h2><div class="row">${items.map(e=>tile(e)).join('')}</div>`}
+  }
   const qq=$('q').value.trim();
-  if(qq&&!list.some(e=>e.n.toLowerCase().includes(q)))html+=`<div class="find"><b>„${esc(qq)}“ ist noch nicht in der App</b><span>MIDI-Datei laden (am genauesten) – oder Audio/Video bzw. eine Aufnahme analysieren lassen.</span>
-    <div class="xa"><button class="pri" data-a="vid" data-n="${esc(qq)}">🎹 Video-Tutorial auslesen</button><button data-a="ld" data-n="${esc(qq)}">MIDI laden</button><button data-a="au" data-n="${esc(qq)}">Audio analysieren</button><button data-a="yt" data-n="${esc(qq)}">▶ Von YouTube</button><button data-a="rc" data-n="${esc(qq)}">Aufnehmen</button><a class="dl" href="${msc(qq)}" target="_blank" rel="noopener">⬇ Kostenlose MIDI finden</a><a href="${yt(qq)}" target="_blank" rel="noopener">Auf YouTube suchen</a><a href="${ytm(qq)}" target="_blank" rel="noopener">MIDI-Tutorial mit Download (YouTube)</a></div></div>`;
-  if(!html)html=`<p class="hint" style="padding:30px 0">${tab==='fav'?'Noch keine Favoriten – tippe bei einem Lied auf das Herz.':tab==='imp'?'Noch keine Importe – lade über ☰ eine MIDI- oder Audio-Datei.':'Nichts gefunden.'}</p>`;
+  if(qq&&!list.some(e=>e.n.toLowerCase().includes(q)))html+=`<div class="find"><b>„${esc(qq)}“ ist noch nicht in der App</b><span>Lern es aus einem YouTube-Tutorial – die App liest die Tasten aus dem Video.</span>
+    <div class="xa"><button class="pri" data-a="yt" data-n="${esc(qq)}">▶ Aus YouTube-Video lernen</button><button data-a="vid" data-n="${esc(qq)}">Video wählen</button><button data-a="ld" data-n="${esc(qq)}">MIDI laden</button></div></div>`;
+  if(!list.length&&!qq)html+=`<p class="hint" style="padding:30px 0">${tab==='fav'?'Noch keine Favoriten – öffne ein Lied und tipp aufs Herz.':tab==='imp'?'Noch keine Importe – lern ein Lied aus einem YouTube-Video.':'Nichts gefunden.'}</p>`;
   $('list').innerHTML=html;
+  if($('dSong').classList.contains('on'))renderSheet();
+}
+/* ---------- Lied-Fenster (öffnet beim Antippen, Hörprobe startet automatisch) ---------- */
+let sheetName=null;
+function openSheet(n){sheetName=n;delAsk=null;renderSheet();$('dSong').classList.add('on');if(srcOf(n)&&(!pv||pv.name!==n))preview(n)}
+function closeSheet(){$('dSong').classList.remove('on');sheetName=null;stopPreview()}
+function renderSheet(){
+  const n=sheetName,e=allEntries().find(x=>x.n===n)||{n,c:'',lv:2,mood:''},ready=!!srcOf(n),on=pv&&pv.name===n,isF=loadFav().includes(n),saved=loadSaved()[n];
+  $('sheet').style.setProperty('--sh',hueOf(n));
+  $('sheet').innerHTML=`<div class="shead">${cover(n)}<div><b>${esc(n)}</b><span>${esc(e.c)}</span>
+      <div class="chips2"><span class="lvl l${e.lv}">${LV[e.lv]}</span><span class="tg">${esc(genreOf(e))}</span><span class="st ${ready?'ok':'no'}">${ready?'Spielbereit':'Noten fehlen'}</span></div></div>
+      <button class="heart${isF?' on':''}" data-a="fav" data-n="${esc(n)}" aria-label="Favorit">${HEART}</button></div>
+    ${ready?`<button class="pri bigbtn" data-a="go" data-n="${esc(n)}">▶ Jetzt üben</button>
+      <button class="wide" data-a="pv" data-n="${esc(n)}">${on?'■ Hörprobe stoppen':'♪ Hörprobe'}</button>`
+    :`<p class="hint" style="margin:0">Für dieses Lied sind noch keine Noten drin. Lern es aus einem Tutorial-Video – die App liest die Tasten direkt aus dem Bild.</p>
+      <button class="pri bigbtn" data-a="yt" data-n="${esc(n)}">▶ Aus YouTube-Video lernen</button>
+      <div class="two"><button data-a="vid" data-n="${esc(n)}">Video wählen</button><button data-a="ld" data-n="${esc(n)}">MIDI laden</button></div>`}
+    <div class="slinks"><a href="${yt(n+' '+(e.c||'').split(' – ')[0])}" target="_blank" rel="noopener">YouTube-Tutorial ansehen</a>
+      <button class="lnk" data-a="cov" data-n="${esc(n)}">Bild ändern</button>${loadCov()[n]?`<button class="lnk" data-a="covx" data-n="${esc(n)}">Bild entfernen</button>`:''}
+      ${saved?`<button class="lnk del${delAsk===n?' ask':''}" data-a="del" data-n="${esc(n)}">${delAsk===n?'Wirklich löschen? Nochmal tippen':'🗑 Lied-Daten löschen'}</button>`:''}</div>`;
+}
+function doAction(a,n){
+  if(a==='del'){if(delAsk!==n){delAsk=n;renderSheet();return}delAsk=null;delSong(n);if(!LIB.some(x=>x.n===n))closeSheet();return}
+  if(a==='fav'){toggleFav(n);return}
+  if(a==='vid'){closeSheet();openVid(n);return}
+  if(a==='yt'){closeSheet();openYt(n);return}
+  if(a==='cov'){covName=n;$('covFile').value='';$('covFile').click();return}
+  if(a==='covx'){setCov(n,null);return}
+  if(a==='pv'){preview(n);return}
+  if(a==='go'){$('dSong').classList.remove('on');sheetName=null;openSong(n);return}
+  if(a==='au'){pickAudio(n);return}
+  if(a==='rc'){startRec(n);return}
+  if(a==='ld'){closeSheet();wishName=n;$('file').value='';$('file').click()}
 }
 $('list').onclick=e=>{
   if(e.target.closest('a'))return;
-  const h=e.target.closest('[data-fav]');if(h){e.stopPropagation();toggleFav(h.dataset.fav);return}
-  const b=e.target.closest('button[data-a]');
-  if(b){const n=b.dataset.n,a=b.dataset.a;
-    if(a==='del'){if(delAsk!==n){delAsk=n;renderCards();return}delAsk=null;delSong(n);return}if(a==='vid'){openVid(n);return}if(a==='cov'){covName=n;$('covFile').value='';$('covFile').click()}else if(a==='covx')setCov(n,null);else if(a==='pv')preview(n);else if(a==='go')openSong(n);else if(a==='au')pickAudio(n);else if(a==='rc')startRec(n);else if(a==='yt')openYt(n);else{wishName=n;$('file').value='';$('file').click()}return}
-  const li=e.target.closest('.li');if(!li)return;const n=li.dataset.n,ready=!!srcOf(n);delAsk=null;
-  if(selName===n&&ready){openSong(n);return}
-  if(selName!==n){selName=n;if(ready){if(!pv||pv.name!==n)preview(n);else renderCards()}else{stopPreview();renderCards()}}
+  const m=e.target.closest('[data-g]');if(m){$('fGenre').value=m.dataset.g;renderCards();scrollTo({top:0,behavior:'smooth'});return}
+  const b=e.target.closest('button[data-a]');if(b){doAction(b.dataset.a,b.dataset.n);return}
+  const tl=e.target.closest('[data-t]');if(tl)openSheet(tl.dataset.t);
 };
-$('list').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('li'))e.target.click()});
+$('sheet').onclick=e=>{if(e.target.closest('a'))return;const b=e.target.closest('button[data-a]');if(b)doAction(b.dataset.a,b.dataset.n)};
+$('dSong').addEventListener('click',e=>{if(e.target===$('dSong'))closeSheet()});
+$('sheetClose').onclick=closeSheet;
 $('ownMidi').onclick=()=>{wishName=null;$('file').value='';$('file').click()};
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\.(midi?|kar)$/,'').replace(/\b(piano|klavier|midi|easy|leicht|tutorial|ost|opening|op|version|full|cover|solo|arr|arrangement|sheet|theme)\b/g,' ').replace(/[^a-z0-9]+/g,'');
 function matchName(file){
@@ -781,12 +882,32 @@ let lo=21,hi=108,geo=null,flashes={},lastFrame=0,scrollTarget=null,msgT=0;
 const isAct=n=>hand==='B'||n.h===hand;
 let speed=70;try{speed=Math.min(100,Math.max(30,+localStorage.getItem('kt-speed')||70))}catch(e){}
 const bps=()=>base.t/60*(speed/100);
-function soundOn(){return input!=='mic'||$('accomp').checked}
+function soundOn(){return sndOn&&!(origEl&&origReady)}
 
+/* Originalton aus dem Video, läuft synchron mit */
+let origEl=null,origReady=false,origOff=0,origUrl=null;
+function origSetup(name){
+  origReady=false;origOff=0;if(origUrl){URL.revokeObjectURL(origUrl);origUrl=null}
+  if(!origEl){origEl=document.createElement('video');origEl.playsInline=true;origEl.setAttribute('playsinline','');origEl.preload='auto';origEl.style.cssText='position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none';document.body.appendChild(origEl)}
+  try{origEl.pause()}catch(e){}origEl.removeAttribute('src');
+  const src=srcOf(name);if(!src||src.aoff==null)return;origOff=src.aoff;
+  idbGet(name).then(b=>{if(!b||songName!==name)return;origUrl=URL.createObjectURL(b);origEl.src=origUrl;origEl.load();origReady=true;
+    // iPhone: einmal innerhalb der Tipp-Geste starten, damit es später automatisch weiterlaufen darf
+    const p=origEl.play();if(p&&p.catch)p.then(()=>origEl.pause()).catch(()=>{})});
+}
+function origSync(){
+  if(!origEl||!origReady)return;
+  const want=sndOn&&!paused&&!finished&&(demo||!waiting)&&t>=0&&$('play').classList.contains('on'),target=t+origOff;
+  if(want){origEl.playbackRate=Math.max(0.3,speed/100);
+    if(origEl.paused){try{origEl.currentTime=Math.max(0,target)}catch(e){}const p=origEl.play();if(p&&p.catch)p.catch(()=>{})}
+    else if(Math.abs(origEl.currentTime-target)>0.3){try{origEl.currentTime=Math.max(0,target)}catch(e){}}}
+  else if(!origEl.paused)origEl.pause();
+}
+function setSnd(v){sndOn=v;try{localStorage.setItem('kt-snd',v?'1':'0')}catch(e){}$('sndBtn').classList.toggle('off',!v);setLbl('sndBtn',v?'Ton an':'Ton aus');$('sndBtn').setAttribute('aria-pressed',v);if(!v&&origEl)origEl.pause()}
 function openSong(name){
   stopPreview();
   try{base=toBase(srcOf(name))}catch(e){alertBox(e.message);return}
-  songName=name;$('ttl').textContent=name;setTheme(name);if(base.scroll)setSpeed(100);
+  songName=name;$('ttl').textContent=name;setTheme(name);if(base.scroll)setSpeed(100);origSetup(name);setSnd(sndOn);try{const r=JSON.parse(localStorage.getItem('kt-recent')||'[]').filter(x=>x!==name);r.unshift(name);localStorage.setItem('kt-recent',JSON.stringify(r.slice(0,10)))}catch(e){}
   $('home').classList.remove('on');$('play').classList.add('on');
   prepare();
 }
@@ -840,12 +961,14 @@ function frame(ts){
   requestAnimationFrame(frame);
 }
 let frameN=0;
+let appSnd={};
 function step(dt){
-  if(paused||finished)return;
+  if(paused||finished){origSync();return}
   let nt=t+dt*bps();
   if(!demo&&cur>=0&&nt>=steps[cur].s){nt=steps[cur].s;if(!waiting){waiting=true;waitStart=performance.now();hud()}}
   t=nt;
-  while(pi<ev.length&&ev[pi].s<=t+1e-6){const n=ev[pi];if(demo||!isAct(n)){if(soundOn()||demo)tone(n.m,n.d/bps())}pi++}
+  while(pi<ev.length&&ev[pi].s<=t+1e-6){const n=ev[pi];if((demo||!isAct(n))&&soundOn()){tone(n.m,n.d/bps());appSnd[n.m]=performance.now()}pi++}
+  origSync();
   if(demo){const s=steps.findIndex(x=>x.s>t-0.001);if(s!==demoIdx){demoIdx=s;hud()}}
   if(t>=endT+0.5){if(demo){stopDemo(true)}else if(cur<0)finish()}
 }
@@ -1025,8 +1148,9 @@ function stopDemo(reset){if(!demo)return;demo=false;$('demoBtn').classList.remov
 $('demoBtn').onclick=()=>{if(demo){stopDemo(true);return}ensureCtx();restart();demo=true;demoIdx=-1;$('demoBtn').classList.add('on');setLbl('demoBtn','Stopp');hud()};
 $('pauseBtn').onclick=togglePause;
 $('restartBtn').onclick=restart;
+$('sndBtn').onclick=()=>{ensureCtx();setSnd(!sndOn)};
 $('hearBtn').onclick=()=>{ensureCtx();if(cur>=0){ignoreUntil=performance.now()+1200;steps[cur].act.filter(n=>!n.hit).forEach(n=>tone(n.m,0.9))}};
-$('backBtn').onclick=()=>{stopDemo(false);paused=true;$('play').classList.remove('on');$('home').classList.add('on');resetTheme();renderCards()};
+$('backBtn').onclick=()=>{stopDemo(false);paused=true;if(origEl)origEl.pause();$('play').classList.remove('on');$('home').classList.add('on');resetTheme();renderCards()};
 $('setBtn').onclick=()=>{$('set').classList.toggle('on');$('setBtn').classList.toggle('on');setTimeout(layout,0)};
 function setSpeed(v){speed=Math.min(100,Math.max(30,v));$('speedV').textContent=speed+' %';$('qV').textContent=speed+'%';$('qDown').disabled=speed<=30;$('qUp').disabled=speed>=100;$('spDown').disabled=speed<=30;$('spUp').disabled=speed>=100;try{localStorage.setItem('kt-speed',speed)}catch(e){}}
 $('spDown').onclick=$('qDown').onclick=()=>setSpeed(speed-5);$('spUp').onclick=$('qUp').onclick=()=>setSpeed(speed+5);setSpeed(speed);
@@ -1132,6 +1256,7 @@ function detect(){
     }
     armed=false;lastEval=m;peak=rms;minSince=rms;
     if(performance.now()<ignoreUntil||demo)return;
+    for(const k in appSnd)if(performance.now()-appSnd[k]<1200&&(+k===m||pc(+k)===pc(m)))return;
     handleNote(m,'mic')}
 }
 $('micBtn').onclick=startMic;
@@ -1237,7 +1362,8 @@ function stopRec(cancel){
 /* ---------- Von YouTube umwandeln: Video läuft in der App, das Mikrofon hört mit ---------- */
 let ytName='',ytPlayer=null,ytApi=null;
 function ytId(u){u=(u||'').trim();const m=u.match(/(?:youtu\.be\/|v=|\/shorts\/|\/embed\/|\/live\/)([A-Za-z0-9_-]{11})/)||u.match(/^([A-Za-z0-9_-]{11})$/);return m?m[1]:null}
-function openYt(name){ytName=name||'';$('ytTitle').textContent=name?`„${name}“ von YouTube`:'Lied von YouTube';$('ytSearch').href=yt(name||'');$('ytLink').value='';$('ytErr').textContent='';$('ytBox').innerHTML='';$('ytGo').disabled=true;$('dYt').classList.add('on')}
+function openYt(name){ytName=name||'';$('ytTitle').textContent=name?`„${name}“ aus YouTube lernen`:'Aus YouTube-Video lernen';$('ytSearch').href='https://www.youtube.com/results?search_query='+encodeURIComponent((name||'')+' piano synthesia tutorial');$('dYt').classList.add('on')}
+$('ytRec').onclick=()=>{$('dYt').classList.remove('on');openVid(ytName);$('vidFile').value='';$('vidFile').click()};
 function ytCleanup(){const h=$('ytHolder');if(h)h.remove()}
 function ytPrepare(){
   const id=ytId($('ytLink').value);$('ytErr').textContent='';$('ytGo').disabled=true;ytCleanup();
@@ -1294,7 +1420,8 @@ $('vidFile').onchange=async e=>{
   await seekTo(vidEl,Math.min(2,vidEl.duration/3||0));
   const W=vidEl.videoWidth,H=vidEl.videoHeight;
   vidCal={W,H,yB:0.82,yW:0.93,x0:0,x1:1,nW:52,first:21,yTop:0.78,yBar:0.7};
-  $('vidMsg').textContent='Tastatur wird gesucht …';const found=await vidAuto();vidUi();$('vidStep1').hidden=true;$('vidStep2').hidden=false;$('vidMsg').textContent=found?'':'Die Tastatur wurde nicht sicher gefunden – bitte die Linien mit den Reglern auf die Tasten schieben.';vidDraw();
+  $('vidMsg').textContent='Tastatur wird gesucht …';const found=await vidAuto();vidUi();$('vidStep1').hidden=true;$('vidStep2').hidden=false;$('vidAdv').open=!found;vidDraw();
+  if(found){$('vidMsg').textContent='Tastatur erkannt ✓ – lese aus …';$('vidGo').click()}else $('vidMsg').textContent='Die Tastatur wurde nicht sicher erkannt. Öffne „Feineinstellung“ und schieb die Linien auf die Tasten, dann „Auslesen starten“.';
 };
 function vidFrame(){const c=document.createElement('canvas'),s=Math.min(1,960/vidCal.W);c.width=Math.round(vidCal.W*s);c.height=Math.round(vidCal.H*s);c.getContext('2d').drawImage(vidEl,0,0,c.width,c.height);return c}
 function hsv(r,g,b){const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let h=0;if(d){if(mx===r)h=((g-b)/d)%6;else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;h*=60;if(h<0)h+=360}return{h,s:mx?d/mx:0,v:mx/255}}
@@ -1422,9 +1549,9 @@ function vidFinish(keys,times,cols,dur,colsB){
   // Bevorzugt die fallenden Balken (zeigen Lücken zwischen gleichen Tönen und echte Farben), sonst die Tasten
   const useBar=evB.length>=evK.length*0.7&&evB.length>=5,ev=useBar?evB:evK;
   // Fallgeschwindigkeit aus dem Video: Abstand Balken-Linie -> Tastatur geteilt durch Zeitversatz
-  let scroll=0;
+  let scroll=0,dtBar=0;
   if(useBar&&evK.length){const dts=[];for(const e of evB){let best=null;for(const k of evK)if(k.m===e.m&&k.s>e.s&&k.s-e.s<6&&(!best||k.s<best.s))best=k;if(best)dts.push(best.s-e.s)}
-    if(dts.length>5){dts.sort((p,q)=>p-q);const dt=dts[dts.length>>1],wwV=(vidCal.x1-vidCal.x0)*vidCal.W/vidCal.nW,dist=(vidCal.yTop-vidCal.yBar)*vidCal.H;if(dt>0.05)scroll=dist/dt/wwV}}
+    if(dts.length>5){dts.sort((p,q)=>p-q);const dt=dts[dts.length>>1],wwV=(vidCal.x1-vidCal.x0)*vidCal.W/vidCal.nW,dist=(vidCal.yTop-vidCal.yBar)*vidCal.H;if(dt>0.05){scroll=dist/dt/wwV;dtBar=dt}}}
   if(ev.length<5){$('vidMsg').textContent='Es wurden kaum leuchtende Tasten gefunden. Prüf, ob die rote Linie über den schwarzen und die blaue über den weißen Tasten liegt, und dass die Punkte auf den Tasten sitzen.';return}
   // Hände nach Farbe trennen. Tutorials färben pro Hand weiße und schwarze Tasten oft unterschiedlich
   // (z. B. gelb/grün und mint/blau) – deshalb weiße und schwarze Tasten getrennt gruppieren und dann über den Farbton zuordnen.
@@ -1455,7 +1582,8 @@ function vidFinish(keys,times,cols,dur,colsB){
   const RR=R,LL=L;R=voice(R,true);L=voice(L,false);if(!R.length){R=L;L=[]}
   const avgC=list=>{const L2=list.filter(e=>e.c);if(!L2.length)return null;return[0,1,2].map(k=>Math.round(L2.reduce((s,e)=>s+e.c[k],0)/L2.length))};
   const col=two?{R:avgC(RR.filter(e=>!isBlack(e.m))),Rb:avgC(RR.filter(e=>isBlack(e.m))),L:avgC(LL.filter(e=>!isBlack(e.m))),Lb:avgC(LL.filter(e=>isBlack(e.m)))}:null;
-  save(vidName,{midi:1,r:R,l:L.length?L:null,bpb:4,t:60,off:t0,raw:ev.length,scroll:Math.round(scroll*100)/100,col,src:useBar?'bar':'key'});
+  if(vidFileObj)idbPut(vidName,vidFileObj);
+  save(vidName,{midi:1,aoff:Math.round((t0+(useBar?dtBar:0))*1000)/1000,r:R,l:L.length?L:null,bpb:4,t:60,off:t0,raw:ev.length,scroll:Math.round(scroll*100)/100,col,src:useBar?'bar':'key'});
   $('vidMsg').textContent=`Fertig: ${R.length} Töne rechts, ${L.length} links erkannt${two?' (Hände nach Farbe getrennt)':''}.`;
   $('vidGo').hidden=true;$('vidOpen').hidden=false;
   $('vidOpen').onclick=()=>{$('dVid').classList.remove('on');$('vidGo').hidden=false;$('vidOpen').hidden=true;renderCards();openSong(vidName)};
