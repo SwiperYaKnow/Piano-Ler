@@ -245,7 +245,7 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:45vh;pointe
   <div class="tabs" id="tabs"><button data-v="all" class="on"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h9M4 12h9M4 17h6M17 5v11"/><circle cx="15" cy="16" r="2.5"/></svg>Alle</button><button data-v="fav"><svg class="ic" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-9.2-9A5 5 0 0 1 12 6a5 5 0 0 1 9.2 5C19 15.6 12 20 12 20z"/></svg>Favoriten</button><button data-v="imp"><svg class="ic" viewBox="0 0 24 24"><path d="M12 4v10M8 10l4 4 4-4M5 15v4h14v-4"/></svg>Importe</button></div>
   <div class="filters"><label class="pill"><select id="fGenre" aria-label="Genre"></select></label><label class="pill"><select id="fLvl" aria-label="Schwierigkeit"><option value="">Schwierigkeit</option><option value="1">Leicht</option><option value="2">Mittel</option><option value="3">Schwer</option></select></label></div>
   <div id="list"></div>
-  <p class="hint" style="margin-top:28px">App-Version 11 · Einmal tippen = Hörprobe, nochmal tippen = Spielen. Lieder mit „MIDI nötig“ sind urheberrechtlich geschützt: Über ☰ lädst du MIDI-Dateien (auch viele auf einmal) oder lässt Audio analysieren.</p>
+  <p class="hint" style="margin-top:28px">App-Version 13 · Einmal tippen = Hörprobe, nochmal tippen = Spielen. Lieder mit „MIDI nötig“ sind urheberrechtlich geschützt: Über ☰ lädst du MIDI-Dateien (auch viele auf einmal) oder lässt Audio analysieren.</p>
   <input type="file" id="covFile" accept="image/*" hidden>
   <input type="file" id="audioFile" hidden>
   <input type="file" id="file" accept=".mid,.midi,audio/midi,audio/x-midi" multiple hidden>
@@ -328,7 +328,7 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:45vh;pointe
       <label>Ganz links ist<select id="vFirst"></select></label>
     </div>
     <div class="hint" id="vidInfo"></div>
-    <label class="hint" style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" id="vidFast"> Schneller auslesen (2×, kann kurze Töne verpassen)</label>
+    <label class="hint" style="display:flex;gap:8px;align-items:center;margin-top:6px" hidden><input type="checkbox" id="vidFast"> Schneller auslesen (2×)</label>
     <div style="height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:8px 0"><i id="vidBar" style="display:block;height:100%;width:0;background:var(--R)"></i></div>
     <div class="own"><button class="pri" id="vidGo">Auslesen starten</button><button class="pri" id="vidOpen" hidden>▶ Jetzt üben</button><button id="vidAutoBtn">Automatisch erkennen</button><button id="vidNext">Anderes Standbild</button></div>
   </div>
@@ -1268,9 +1268,12 @@ $('vidPick').onclick=()=>{$('vidFile').value='';$('vidFile').click()};
 $('vidClose').onclick=()=>{vidStop();$('dVid').classList.remove('on');renderCards()};
 function vidStop(){if(vidScan){vidScan.stop=true;vidScan=null}if(vidEl){try{vidEl.pause()}catch(e){}}}
 const once=(el,ev)=>new Promise(r=>el.addEventListener(ev,r,{once:true}));
+// Springen im Video mit Zeitlimit (das iPhone meldet "seeked" manchmal nicht)
+function seekTo(v,t){return new Promise(res=>{t=Math.max(0,Math.min((v.duration||t+1)-0.05,t));if(Math.abs(v.currentTime-t)<0.01&&v.readyState>=2)return res();let done=false;const fin=()=>{if(!done){done=true;res()}};v.addEventListener('seeked',fin,{once:true});setTimeout(fin,4000);v.currentTime=t})}
+const vstat=t=>{$('vidMsg').textContent=t};
 $('vidFile').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
-  if(!vidName)vidName=f.name.replace(/\.[a-z0-9]+$/i,'');
+  if(!vidName)vidName=f.name.replace(/\.[a-z0-9]+$/i,'');vidFileObj=f;
   $('vidMsg').textContent='Video wird geladen …';
   if(vidEl){try{vidEl.pause();vidEl.remove()}catch(_){}}
   vidEl=document.createElement('video');vidEl.muted=true;vidEl.defaultMuted=true;vidEl.playsInline=true;vidEl.setAttribute('playsinline','');vidEl.setAttribute('webkit-playsinline','');vidEl.setAttribute('muted','');vidEl.preload='auto';
@@ -1288,7 +1291,7 @@ $('vidFile').onchange=async e=>{
   if(!ok||vidEl.error){$('vidMsg').textContent='Dieses Video kann dein Browser nicht abspielen ('+(vidEl.error?('Fehler '+vidEl.error.code):'lädt nicht')+'). Versuch es nochmal oder nimm eine neue Bildschirmaufnahme.';return}
   if(!(vidEl.duration>0)){await new Promise(r=>{vidEl.addEventListener('durationchange',r,{once:true});setTimeout(r,3000)})}
   $('vidStep2').appendChild($('vidLive'));
-  vidEl.currentTime=Math.min(2,vidEl.duration/3||0);await once(vidEl,'seeked');
+  await seekTo(vidEl,Math.min(2,vidEl.duration/3||0));
   const W=vidEl.videoWidth,H=vidEl.videoHeight;
   vidCal={W,H,yB:0.82,yW:0.93,x0:0,x1:1,nW:52,first:21,yTop:0.78,yBar:0.7};
   $('vidMsg').textContent='Tastatur wird gesucht …';const found=await vidAuto();vidUi();$('vidStep1').hidden=true;$('vidStep2').hidden=false;$('vidMsg').textContent=found?'':'Die Tastatur wurde nicht sicher gefunden – bitte die Linien mit den Reglern auf die Tasten schieben.';vidDraw();
@@ -1321,8 +1324,8 @@ function vidAnalyze(){
 }
 async function vidAuto(){
   const v=vidEl,d=v.duration||10;let best=null,bestT=Math.min(2,d/3);
-  for(const f of[0.35,0.55,0.2,0.75]){v.currentTime=d*f;await once(v,'seeked');const r=vidAnalyze();if(r&&(!best||r.score>best.score)){best=r;bestT=d*f}}
-  v.currentTime=bestT;await once(v,'seeked');
+  for(const f of[0.35,0.55,0.2,0.75]){await seekTo(v,d*f);const r=vidAnalyze();if(r&&(!best||r.score>best.score)){best=r;bestT=d*f}}
+  await seekTo(v,bestT);
   if(best)Object.assign(vidCal,best.cal);
   return !!best;
 }
@@ -1333,7 +1336,7 @@ function vidUi(){
 }
 ['vBar','vX0','vX1','vYB','vYW','vNW','vFirst'].forEach(id=>$(id).addEventListener('input',()=>{const c=vidCal;c.yBar=+$('vBar').value/1000;c.x0=+$('vX0').value/1000;c.x1=+$('vX1').value/1000;c.yB=+$('vYB').value/1000;c.yW=+$('vYW').value/1000;c.nW=Math.max(7,Math.min(52,+$('vNW').value||52));c.first=+$('vFirst').value;vidDraw()}));
 $('vidAutoBtn').onclick=async()=>{await vidAuto();vidUi();vidDraw()};
-$('vidNext').onclick=async()=>{const v=vidEl;if(!v)return;v.currentTime=(v.currentTime+Math.max(3,v.duration*0.13))%v.duration;await once(v,'seeked');vidDraw()};
+$('vidNext').onclick=async()=>{const v=vidEl;if(!v)return;await seekTo(v,(v.currentTime+Math.max(3,v.duration*0.13))%v.duration);vidDraw()};
 function vidKeys(w,h){
   const c=vidCal,keys=[],ww=(c.x1-c.x0)*w/c.nW;let m=c.first,i=0;
   while(i<c.nW&&m<=108){if(!isBlack(m)){keys.push({m,x:c.x0*w+(i+0.5)*ww,y:c.yW*h,yb:c.yBar*h,b:false,hw:ww*0.25});if(m+1<=108&&isBlack(m+1)&&i<c.nW-1)keys.push({m:m+1,x:c.x0*w+(i+1)*ww,y:c.yB*h,yb:c.yBar*h,b:true,hw:ww*0.15});i++}m++}
@@ -1356,8 +1359,8 @@ $('vidGo').onclick=async()=>{
   const scan={stop:false};vidScan=scan;
   $('vidGo').disabled=true;$('vidBar').style.width='0%';$('vidMsg').textContent='Video wird ausgelesen … Bitte die App offen lassen.';
   const rate=$('vidFast').checked?2:1;const rows={};for(const k of keys){rows[Math.round(k.y)]=1;rows[Math.round(k.yb)]=1}let lastT=-1;
-  const sample=t=>{
-    if(t===lastT)return;lastT=t;g.drawImage(v,0,0,samp.width,samp.height);const cache={};
+  const sample=(t,srcImg)=>{
+    if(t<=lastT)return;lastT=t;g.drawImage(srcImg||v,0,0,samp.width,samp.height);const cache={};
     for(const y in rows)cache[y]=g.getImageData(0,Math.max(0,+y-1),samp.width,3).data;
     times.push(t);
     keys.forEach((k,i)=>{const row=cache[Math.round(k.y)],x0=Math.max(0,Math.round(k.x-k.hw)),x1=Math.min(samp.width-1,Math.round(k.x+k.hw));let r=0,gg=0,b=0,n=0;
@@ -1374,12 +1377,29 @@ $('vidGo').onclick=async()=>{
        x=x2}
      keys.forEach((k,i)=>{const c=hit.get(i);if(c)colsB[i].push(c[0],c[1],c[2]);else colsB[i].push(0,0,0)})}
   };
-  v.pause();v.currentTime=0;await once(v,'seeked');v.playbackRate=rate;
-  const done=new Promise(res=>{v.onended=res});
-  const loop=()=>{if(scan.stop||v.ended)return;sample(v.currentTime);$('vidBar').style.width=(v.currentTime/v.duration*100)+'%';
+  keepAwake(true);
+  // 1. Versuch: schnell – jedes Bild direkt entschlüsseln, ohne Abspielen
+  if(vidFileObj){let fr=0,lastTT=0;vstat('Schnelles Auslesen …');
+    const ok=await fastDecode(vidFileObj,(img,t)=>{sample(t,img);fr++;lastTT=t},p=>{$('vidBar').style.width=(p*100)+'%';vstat(`Schnelles Auslesen … ${Math.round(p*100)} % · ${fr} Bilder geprüft`)},scan);
+    if(scan.stop){keepAwake(false);return}
+    if(ok&&fr>20){keepAwake(false);vstat(`Fertig gelesen (${fr} Bilder) – werte aus …`);await new Promise(r=>setTimeout(r,30));vidFinish(keys,times,cols,lastTT+0.05,colsB);return}
+    times.length=0;cols.forEach(x=>x.length=0);colsB.forEach(x=>x.length=0);lastT=-1;vstat('Schnelles Auslesen geht auf diesem Gerät nicht – lese normal aus …');
+  }
+  v.pause();vstat('Video wird an den Anfang gespult …');await seekTo(v,0);v.playbackRate=rate;v.loop=false;
+  let frames=0,lastProg=performance.now(),lastCT=-1;
+  const done=new Promise(res=>{v.onended=res;
+    // Sicherheitsnetz: Ende erkennen, auch wenn "ended" nicht kommt; bei Stillstand weiter abspielen
+    const watch=setInterval(()=>{if(scan.stop){clearInterval(watch);return}
+      if(v.currentTime!==lastCT){lastCT=v.currentTime;lastProg=performance.now()}
+      vstat(`Lese aus … ${Math.floor(v.currentTime)} von ${Math.floor(v.duration)} Sek. · ${frames} Bilder geprüft`);
+      if(v.duration&&v.currentTime>=v.duration-0.15){clearInterval(watch);res()}
+      else if(performance.now()-lastProg>2500){if(v.paused){v.play().catch(()=>vstat('Pausiert – tippe auf „Auslesen starten“, um weiterzumachen.'))}}
+    },500)});
+  const loop=()=>{if(scan.stop||v.ended)return;sample(v.currentTime);frames++;$('vidBar').style.width=(v.currentTime/v.duration*100)+'%';
     if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(loop);else requestAnimationFrame(loop)};
   try{await v.play()}catch(err){$('vidMsg').textContent='Das Video ließ sich nicht abspielen. Tippe nochmal auf „Auslesen starten“.';$('vidGo').disabled=false;return}
-  loop();await done;if(scan.stop)return;
+  loop();await done;keepAwake(false);if(scan.stop)return;v.pause();vstat(`Fertig gelesen (${frames} Bilder) – werte aus …`);await new Promise(r=>setTimeout(r,30));
+  if(frames<20){vstat('Es konnten kaum Bilder gelesen werden ('+frames+'). Lass die App beim Auslesen geöffnet und das Display an, und versuch es nochmal.');$('vidGo').disabled=false;return}
   vidFinish(keys,times,cols,v.duration,colsB);
 };
 function vidFinish(keys,times,cols,dur,colsB){
@@ -1439,6 +1459,62 @@ function vidFinish(keys,times,cols,dur,colsB){
   $('vidMsg').textContent=`Fertig: ${R.length} Töne rechts, ${L.length} links erkannt${two?' (Hände nach Farbe getrennt)':''}.`;
   $('vidGo').hidden=true;$('vidOpen').hidden=false;
   $('vidOpen').onclick=()=>{$('dVid').classList.remove('on');$('vidGo').hidden=false;$('vidOpen').hidden=true;renderCards();openSong(vidName)};
+}
+
+/* ================= Schnelles Auslesen: Video direkt entschlüsseln (ohne Abspielen) ================= */
+let vidFileObj=null,wakeLock=null;
+async function keepAwake(on){try{if(on&&'wakeLock'in navigator){wakeLock=await navigator.wakeLock.request('screen')}else if(!on&&wakeLock){await wakeLock.release();wakeLock=null}}catch(e){}}
+// Mini-MP4/MOV-Leser: findet die Videospur und die Position jedes Bildes in der Datei
+function mp4Parse(buf){
+  const dv=new DataView(buf),u8=new Uint8Array(buf),N=buf.byteLength;
+  const type=o=>String.fromCharCode(u8[o+4],u8[o+5],u8[o+6],u8[o+7]);
+  const boxes=(s,e)=>{const out=[];let o=s;while(o+8<=e){let sz=dv.getUint32(o),hs=8;if(sz===1){sz=Number(dv.getBigUint64(o+8));hs=16}else if(sz===0)sz=e-o;if(sz<8||o+sz>e)break;out.push({t:type(o),s:o,h:o+hs,e:o+sz});o+=sz}return out};
+  const kid=(b,t)=>boxes(b.h,b.e).find(x=>x.t===t);
+  const moov=boxes(0,N).find(b=>b.t==='moov');if(!moov)throw new Error('kein moov');
+  for(const trak of boxes(moov.h,moov.e).filter(b=>b.t==='trak')){
+    const mdia=kid(trak,'mdia');if(!mdia)continue;const hdlr=kid(mdia,'hdlr');if(!hdlr||type(hdlr.h+4)!=='vide')continue;
+    const mdhd=kid(mdia,'mdhd'),ver=u8[mdhd.h],timescale=dv.getUint32(mdhd.h+(ver===1?20:12));
+    const stbl=kid(kid(mdia,'minf'),'stbl');
+    const g=t=>kid(stbl,t);
+    const stsd=g('stsd'),ent=stsd.h+8,fmt=type(ent),w=dv.getUint16(ent+32),h=dv.getUint16(ent+34);
+    const cfg=boxes(ent+86,ent+dv.getUint32(ent)).find(b=>b.t==='avcC'||b.t==='hvcC');if(!cfg)throw new Error('Format '+fmt+' nicht unterstützt');
+    const desc=u8.slice(cfg.h,cfg.e);let codec;
+    if(cfg.t==='avcC')codec=fmt+'.'+[desc[1],desc[2],desc[3]].map(x=>x.toString(16).padStart(2,'0')).join('');
+    else{const sp=desc[1]>>6,tier=(desc[1]>>5)&1,prof=desc[1]&31;let cf=(desc[2]<<24|desc[3]<<16|desc[4]<<8|desc[5])>>>0,rv=0;for(let i=0;i<32;i++){rv=(rv<<1)|(cf&1);cf>>>=1}rv>>>=0;
+      const cons=[...desc.slice(6,12)];while(cons.length&&cons[cons.length-1]===0)cons.pop();
+      codec=fmt+'.'+['','A','B','C'][sp]+prof+'.'+rv.toString(16)+'.'+(tier?'H':'L')+desc[12]+(cons.length?'.'+cons.map(x=>x.toString(16)).join('.'):'')}
+    // Tabellen
+    const stsz=g('stsz'),fixed=dv.getUint32(stsz.h+4),cnt=dv.getUint32(stsz.h+8),sizes=new Array(cnt);for(let i=0;i<cnt;i++)sizes[i]=fixed||dv.getUint32(stsz.h+12+i*4);
+    const stco=g('stco')||g('co64'),co64=stco.t==='co64',nc=dv.getUint32(stco.h+4),chunks=new Array(nc);for(let i=0;i<nc;i++)chunks[i]=co64?Number(dv.getBigUint64(stco.h+8+i*8)):dv.getUint32(stco.h+8+i*4);
+    const stsc=g('stsc'),ns=dv.getUint32(stsc.h+4),sc=[];for(let i=0;i<ns;i++)sc.push([dv.getUint32(stsc.h+8+i*12),dv.getUint32(stsc.h+12+i*12)]);
+    const offs=new Array(cnt);let si=0;for(let c=0;c<nc&&si<cnt;c++){let k=sc.length-1;while(k>0&&sc[k][0]>c+1)k--;let o=chunks[c];for(let j=0;j<sc[k][1]&&si<cnt;j++){offs[si]=o;o+=sizes[si];si++}}
+    const stts=g('stts'),dts=new Array(cnt);{let n=dv.getUint32(stts.h+4),t=0,i=0;for(let k=0;k<n;k++){const c=dv.getUint32(stts.h+8+k*8),d=dv.getUint32(stts.h+12+k*8);for(let j=0;j<c&&i<cnt;j++){dts[i++]=t;t+=d}}}
+    const cts=dts.slice(),ctts=g('ctts');if(ctts){const v1=u8[ctts.h]===1;let n=dv.getUint32(ctts.h+4),i=0;for(let k=0;k<n;k++){const c=dv.getUint32(ctts.h+8+k*8),o=v1?dv.getInt32(ctts.h+12+k*8):dv.getUint32(ctts.h+12+k*8);for(let j=0;j<c&&i<cnt;j++)cts[i++]+=o}}
+    const sync=new Set();const stss=g('stss');if(stss){const n=dv.getUint32(stss.h+4);for(let k=0;k<n;k++)sync.add(dv.getUint32(stss.h+8+k*4)-1)}
+    const samples=[];for(let i=0;i<cnt;i++)samples.push({off:offs[i],size:sizes[i],t:cts[i]/timescale,key:!stss||sync.has(i)});
+    return{codec,w,h,desc,samples};
+  }
+  throw new Error('keine Videospur');
+}
+// Liefert jedes Bild als VideoFrame an onFrame(frame,t). Gibt false zurück, wenn das Gerät das nicht kann.
+async function fastDecode(file,onFrame,onProg,scan){
+  if(!window.VideoDecoder||!window.EncodedVideoChunk||file.size>400e6)return false;
+  let buf,info;try{buf=await file.arrayBuffer();info=mp4Parse(buf)}catch(e){return false}
+  const cfg={codec:info.codec,codedWidth:info.w,codedHeight:info.h,description:info.desc,optimizeForLatency:false};
+  try{const s=await VideoDecoder.isConfigSupported(cfg);if(!s.supported)return false}catch(e){return false}
+  let err=null,outN=0;const total=info.samples.length;
+  const dec=new VideoDecoder({output:f=>{try{if(!scan.stop)onFrame(f,f.timestamp/1e6)}finally{f.close()}outN++;if(outN%30===0)onProg(outN/total)},error:e=>{err=e}});
+  dec.configure(cfg);
+  const u8=new Uint8Array(buf);
+  for(let i=0;i<total;i++){
+    if(scan.stop||err)break;const s=info.samples[i];
+    dec.decode(new EncodedVideoChunk({type:s.key?'key':'delta',timestamp:Math.round(s.t*1e6),data:u8.subarray(s.off,s.off+s.size)}));
+    while(dec.decodeQueueSize>24&&!err)await new Promise(r=>setTimeout(r,2));
+  }
+  try{await dec.flush()}catch(e){if(!err)err=e}
+  try{dec.close()}catch(e){}
+  if(err&&outN<total*0.5)return false;
+  return true;
 }
 
 renderCards();renderHero();requestAnimationFrame(frame);
