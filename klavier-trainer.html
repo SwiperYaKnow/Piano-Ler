@@ -296,7 +296,7 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:45vh;pointe
   <div class="filters"><label class="pill"><select id="fGenre" aria-label="Genre"></select></label><label class="pill"><select id="fLvl" aria-label="Schwierigkeit"><option value="">Schwierigkeit</option><option value="1">Leicht</option><option value="2">Mittel</option><option value="3">Schwer</option></select></label></div>
   <div id="list"></div>
   <nav class="bnav" id="tabs" aria-label="Bereiche"><button data-v="all" class="on"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h9M4 12h9M4 17h6M17 5v11"/><circle cx="15" cy="16" r="2.5"/></svg>Entdecken</button><button data-v="fav"><svg class="ic" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-9.2-9A5 5 0 0 1 12 6a5 5 0 0 1 9.2 5C19 15.6 12 20 12 20z"/></svg>Favoriten</button><button data-v="imp"><svg class="ic" viewBox="0 0 24 24"><path d="M12 4v10M8 10l4 4 4-4M5 15v4h14v-4"/></svg>Importe</button></nav>
-  <p class="hint" style="margin-top:28px">App-Version 19 · Lied antippen = Hörprobe + Details. Lieder mit „MIDI nötig“ sind urheberrechtlich geschützt: Über ☰ lädst du MIDI-Dateien (auch viele auf einmal) oder lässt Audio analysieren.</p>
+  <p class="hint" style="margin-top:28px">App-Version 20 · Lied antippen = Hörprobe + Details. Lieder mit „MIDI nötig“ sind urheberrechtlich geschützt: Über ☰ lädst du MIDI-Dateien (auch viele auf einmal) oder lässt Audio analysieren.</p>
   <input type="file" id="covFile" accept="image/*" hidden>
   <input type="file" id="audioFile" hidden>
   <input type="file" id="file" accept=".mid,.midi,audio/midi,audio/x-midi" multiple hidden>
@@ -821,9 +821,15 @@ function renderSheet(){
       <div class="two"><button data-a="vid" data-n="${esc(n)}">Video wählen</button><button data-a="ld" data-n="${esc(n)}">MIDI laden</button></div>`}
     <div class="slinks"><a href="${yt(n+' '+(e.c||'').split(' – ')[0])}" target="_blank" rel="noopener">YouTube-Tutorial ansehen</a>
       <button class="lnk" data-a="cov" data-n="${esc(n)}">Bild ändern</button>${loadCov()[n]?`<button class="lnk" data-a="covx" data-n="${esc(n)}">Bild entfernen</button>`:''}
+      ${saved&&saved.midi?`<button class="lnk" data-a="swap" data-n="${esc(n)}">⇄ Hände tauschen (links ↔ rechts)</button>`:''}
       ${saved?`<button class="lnk del${delAsk===n?' ask':''}" data-a="del" data-n="${esc(n)}">${delAsk===n?'Wirklich löschen? Nochmal tippen':'🗑 Lied-Daten löschen'}</button>`:''}</div>`;
 }
+function swapHands(n){const s=loadSaved(),x=s[n];if(!x||!x.midi)return;
+  const r=x.r||[],l=x.l||[];x.r=l.length?l:r;x.l=l.length?r:null;if(!l.length){x.l=r;x.r=[]}
+  if(x.col){const c=x.col;x.col={R:c.L,Rb:c.Lb,L:c.R,Lb:c.Rb}}save(n,x);renderCards();
+  say&&0;$('micWhy').textContent='Linke und rechte Hand wurden getauscht.';$('micHint').hidden=true;$('dMic').querySelector('h3').textContent='Erledigt';$('dMic').classList.add('on')}
 function doAction(a,n){
+  if(a==='swap'){swapHands(n);return}
   if(a==='del'){if(delAsk!==n){delAsk=n;renderSheet();return}delAsk=null;delSong(n);if(!LIB.some(x=>x.n===n))closeSheet();return}
   if(a==='fav'){toggleFav(n);return}
   if(a==='vid'){closeSheet();openVid(n);return}
