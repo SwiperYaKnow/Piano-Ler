@@ -273,7 +273,7 @@ a.ytbtn{display:flex;align-items:center;justify-content:center;min-height:48px;b
   <div class="filters"><label class="pill"><select id="fGenre" aria-label="Genre"></select></label><label class="pill"><select id="fLvl" aria-label="Schwierigkeit"><option value="">Schwierigkeit</option><option value="1">Leicht</option><option value="2">Mittel</option><option value="3">Schwer</option></select></label></div>
   <div id="list"></div>
   <nav class="bnav" id="tabs" aria-label="Bereiche"><button data-v="all" class="on"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h9M4 12h9M4 17h6M17 5v11"/><circle cx="15" cy="16" r="2.5"/></svg>Entdecken</button><button data-v="fav"><svg class="ic" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-9.2-9A5 5 0 0 1 12 6a5 5 0 0 1 9.2 5C19 15.6 12 20 12 20z"/></svg>Favoriten</button><button data-v="imp"><svg class="ic" viewBox="0 0 24 24"><path d="M12 4v10M8 10l4 4 4-4M5 15v4h14v-4"/></svg>Importe</button></nav>
-  <p class="hint" style="margin-top:28px">App-Version 22 · Lied antippen = Hörprobe + Details. Lieder mit „MIDI nötig“ sind urheberrechtlich geschützt: Über ☰ lädst du MIDI-Dateien (auch viele auf einmal) oder lässt Audio analysieren.</p>
+  <p class="hint" style="margin-top:28px">App-Version 25 · Lied antippen = Hörprobe + Details. Lieder mit „MIDI nötig“ sind urheberrechtlich geschützt: Über ☰ lädst du MIDI-Dateien (auch viele auf einmal) oder lässt Audio analysieren.</p>
   <input type="file" id="covFile" accept="image/*" hidden>
   <input type="file" id="audioFile" hidden>
   <input type="file" id="file" multiple hidden>
@@ -292,6 +292,7 @@ a.ytbtn{display:flex;align-items:center;justify-content:center;min-height:48px;b
     <span class="tempo">Tempo <button id="spDown" aria-label="5 % langsamer">− 5 %</button><b id="speedV">70 %</b><button id="spUp" aria-label="5 % schneller">+ 5 %</button></span>
     <label><input type="checkbox" id="pianoOnly" checked> Nur Klavier hören (Sprache ignorieren)</label>
     <label><input type="checkbox" id="oct"> Oktave egal (Mikrofon)</label>
+    <label><input type="checkbox" id="midiSnd" checked> Klavierklang bei MIDI-Tasten</label>
     <label>Mikro-Empfindlichkeit <input type="range" id="sens" min="1" max="10" value="7"></label>
     <input type="checkbox" id="accomp" hidden><span class="hint">Tipp: Mit Mikrofon und Ton an am besten Kopfhörer benutzen.</span>
     <span class="tempo"><button id="midiBtn2">MIDI-Keyboard (USB)</button></span>
@@ -381,6 +382,14 @@ a.ytbtn{display:flex;align-items:center;justify-content:center;min-height:48px;b
   <label class="hint">Takt <select id="tBpb"><option value="4">4/4</option><option value="3">3/4</option></select></label>
   <div class="own"><button class="pri" id="tSave">Speichern</button><button id="tCancel">Abbrechen</button><span id="tErr" class="badc"></span></div>
 </div></div>
+<div class="dlg" id="dMidi" role="dialog" aria-modal="true" aria-labelledby="dMidiT"><div class="box">
+  <h3 id="dMidiT">MIDI-Keyboard</h3>
+  <div id="midiList" class="hint"></div>
+  <div id="midiTest" style="font:400 22px/1.2 var(--serif)">Drück eine Taste auf deinem Keyboard …</div>
+  <div class="hint" id="midiBusy" hidden><b>Keine Taste kommt an?</b> Unter Windows kann immer nur <b>ein</b> Programm das Keyboard benutzen. Schließ <b>FL Studio</b> (oder schalte dort unter Optionen → MIDI-Einstellungen dein Keyboard bei „Input“ aus) und lade diese Seite neu.<br>Beides gleichzeitig? Installier das kostenlose <b>loopMIDI</b>, stell in FL Studio den MIDI-Ausgang auf „loopMIDI Port“ – die App hört dann über diesen Port mit.</div>
+  <div class="hint">Am PC funktioniert MIDI nur in <b>Chrome</b> oder <b>Edge</b>.</div>
+  <button class="pri" id="midiClose">Fertig</button>
+</div></div>
 <div class="dlg" id="dMic"><div class="box">
   <h3>Mikrofon geht hier nicht</h3>
   <div id="micWhy"></div>
@@ -456,10 +465,25 @@ Object.assign(BUILTIN,{
  "Die Moldau (Smetana)":{r:"E4:0.5 H4:1 H4:0.5 C5:1 C5:0.5 H4:1 H4:0.5 A4:1 A4:0.5 G4:1 G4:0.5 F#4:1 F#4:0.5 E4:3 P:0.5 E4:0.5 H4:1 H4:0.5 C5:1 C5:0.5 H4:1 H4:0.5 A4:1 A4:0.5 G4:1 G4:0.5 F#4:1 F#4:0.5 E4:3",l:"P:0.5 E3:3 A2:3 H2:3 E3:3 P:0.5 E3:3 A2:3 H2:3 E3:3",bpb:3,t:80},
  "Tanz der Zuckerfee (Tschaikowsky)":{r:"G5:0.5 E5:0.5 G5:0.5 F#5:0.5 D#5:0.5 E5:0.5 D5:0.5 D5:0.5 D5:0.5 C#5:0.5 C5:0.5 C5:0.5 C5:0.5 H4:0.5 C5:0.5 H4:1.5 G5:0.5 E5:0.5 G5:0.5 F#5:0.5 D#5:0.5 E5:0.5 D5:0.5 D5:0.5 D5:0.5 C#5:0.5 C5:0.5 C5:0.5 C5:0.5 H4:0.5 E4:2",l:rep("E3:0.5 H2:0.5",16)+" E3:2",bpb:2,t:72}
 });
+const WISH_DARK=[['Alicia – Clair Obscur: Expedition 33','Robin Sound – Lorien Testard','episch',2],['The Forbidden Eden','Pianza – Dark Piano Waltz','düster',3],
+ ['A Psychopath’s Misery','Pianza – Heartbreaking Piano','traurig',3],['La Valse au Paranoia','Pianza – Dark Hopeless Piano','unheimlich',3],
+ ['Howl’s Moving Castle – Theme','PHianonize – Joe Hisaishi (Easy)','verträumt',2],['Lament','Invadable Harmony – Dark Piano','düster',2],
+ ['The Phantom of the Opera – Theme','PHianonize – A. Lloyd Webber (Easy)','dramatisch',2],['The Skeleton’s Serenade','Pianza – Haunting Piano','unheimlich',3],
+ ['Sociopath','Lucas King – Dark Piano','düster',3]].map(([n,c,mood,lv])=>[n,c,mood,lv,1,'Dark Piano']);
+const MORE_DARK=[
+ ['A Shadow’s Lament','Pianza','traurig',3],['Blood Princess','Pianza','düster',3],['Absent Haven','Pianza','melancholisch',2],['Swinging Pain','Pianza','düster',3],
+ ['The Abyss Stares Back','Pianza','unheimlich',3],['Gentle Agony','Pianza','traurig',2],['Out of The Depths I Cried','Pianza','düster',3],['The Victorian Waltz','Pianza','elegant',3],
+ ['Winter Waltz','Pianza','melancholisch',2],['Fairytale of The Forgotten','Pianza','verträumt',2],['Memories & Nightmares','Pianza','unheimlich',3],
+ ['Dark Für Elise','Lucas King','düster',2],['Liar','Lucas King','düster',2],['Evil Morty (For the Damaged Coda)','Lucas King – Rick and Morty','traurig',2],
+ ['Ghost Lullaby','Lucas King','unheimlich',2],['Paranoia','Lucas King','unheimlich',3],['Dementia','Lucas King','düster',2],['Hate','Lucas King – Dark Piano','düster',3],
+ ['Pain','Lucas King – Dark Piano','traurig',2],['Isolation','Lucas King – Sad Piano','traurig',2],['Victim','Lucas King','düster',2],
+ ['Remember','Invadable Harmony – Dark Piano','traurig',2],['Bewitched','Invadable Harmony','unheimlich',2],['Hidden Scars','Invadable Harmony','traurig',2],
+ ['Carol of the Bells (Dark Piano)','Myuu','unheimlich',3],['Haunted by Screams','Myuu','unheimlich',2],['Scent of Night','Myuu','düster',2]
+].map(([n,c,mood,lv])=>[n,c,mood,lv,1,'Dark Piano']);
 const DARK=[['Trauermarsch (Chopin)','Frédéric Chopin','düster',2],['In der Halle des Bergkönigs (Grieg)','Edvard Grieg','unheimlich',2],['Toccata d-Moll (Bach)','J. S. Bach','düster',2],
  ['Dies irae (gregorianisch)','Mittelalter','unheimlich',1],['Schwanensee – Thema (Tschaikowsky)','P. I. Tschaikowsky','tragisch',2],['Präludium cis-Moll (Rachmaninow)','Sergei Rachmaninow','düster',1],
  ['Scarborough Fair (traditionell)','England, Volkslied','melancholisch',2],['Schicksalssinfonie (Beethoven)','Ludwig van Beethoven','dramatisch',1],['Sinfonie Nr. 40 g-Moll (Mozart)','W. A. Mozart','unruhig',2],
- ['Die Moldau (Smetana)','Bedřich Smetana','melancholisch',2],['Tanz der Zuckerfee (Tschaikowsky)','P. I. Tschaikowsky','unheimlich',2]].map(([n,c,mood,lv])=>[n,c,mood,lv,0,'Dark Piano']);
+ ['Die Moldau (Smetana)','Bedřich Smetana','melancholisch',2],['Tanz der Zuckerfee (Tschaikowsky)','P. I. Tschaikowsky','unheimlich',2]].map(([n,c,mood,lv])=>[n,c,mood,lv,0,'Klassik']);
 
 /* ---------- Text-Parser -> [{m,s,d}] ---------- */
 function parseText(txt,start=0){
@@ -633,7 +657,7 @@ function fingerLead(notes,dir){
 }
 
 
-const LIB=[['Pans Labyrinth – Wiegenlied','Javier Navarrete','verträumt',2,1,'Film, Serien & Games'],['My War','Shinsei Kamattechan – Attack on Titan Final Season','Anime',3,1,'Anime'],['Akuma no Ko','Ai Higuchi – Attack on Titan Final Season','Anime',2,1,'Anime'],['Call of Silence','Hiroyuki Sawano – Attack on Titan','Anime',2,1,'Anime'],['Vogel im Käfig','Hiroyuki Sawano – Attack on Titan','Anime',3,1,'Anime'],['Ashes on the Fire','Kohta Yamamoto – Attack on Titan','Anime',3,1,'Anime'],['Lilium','Elfen Lied – Kayo Konishi','Anime',2,1,'Anime'],['A Fragment of My Soul','Piano','melancholisch',2,1,'Modern Piano'],['Your Love Is My Drug (8-Bit)','Kesha – 8-Bit-Version','verspielt',2,1,'Pop'],['Clair Obscur: Expedition 33 – Soundtrack','Lorien Testard','episch',3,1,'Film, Serien & Games'],['Heart Shattering Walls','Nihilist Decay','düster',2,1,'Modern Piano'],['One Last Dance – Dark Masquerade Piano Waltz','Piano Waltz','düster',3,1,'Modern Piano'],['Dearly Beloved','Yoko Shimomura – Kingdom Hearts','nostalgisch',2,1,'Film, Serien & Games'],['To Zanarkand','Nobuo Uematsu – Final Fantasy X','melancholisch',3,1,'Film, Serien & Games'],['His Theme','Toby Fox – Undertale','traurig',1,1,'Film, Serien & Games'],['Lux Aeterna (Requiem for a Dream)','Clint Mansell','düster',2,1,'Film, Serien & Games'],['Mia & Sebastian’s Theme','Justin Hurwitz – La La Land','romantisch',2,1,'Film, Serien & Games'],['Davy Jones','Hans Zimmer – Fluch der Karibik','düster',2,1,'Film, Serien & Games'],
+const LIB=[['Pans Labyrinth – Wiegenlied','Javier Navarrete','verträumt',2,1,'Film, Serien & Games'],['My War','Shinsei Kamattechan – Attack on Titan Final Season','Anime',3,1,'Anime'],['Akuma no Ko','Ai Higuchi – Attack on Titan Final Season','Anime',2,1,'Anime'],['Call of Silence','Hiroyuki Sawano – Attack on Titan','Anime',2,1,'Anime'],['Vogel im Käfig','Hiroyuki Sawano – Attack on Titan','Anime',3,1,'Anime'],['Ashes on the Fire','Kohta Yamamoto – Attack on Titan','Anime',3,1,'Anime'],['Lilium','Elfen Lied – Kayo Konishi','Anime',2,1,'Anime'],['A Fragment of My Soul','Invadable Harmony','melancholisch',2,1,'Dark Piano'],['Your Love Is My Drug (8-Bit)','Boom Nation – The Piano Loft','verspielt',2,1,'Dark Piano'],['Clair Obscur: Expedition 33 – Soundtrack','Lorien Testard','episch',3,1,'Film, Serien & Games'],['Heart Shattering Walls','Pianza – A Nihilist’s Decay','düster',2,1,'Dark Piano'],['One Last Dance – Dark Masquerade Piano Waltz','Pianza','düster',3,1,'Dark Piano'],['Dearly Beloved','Yoko Shimomura – Kingdom Hearts','nostalgisch',2,1,'Film, Serien & Games'],['To Zanarkand','Nobuo Uematsu – Final Fantasy X','melancholisch',3,1,'Film, Serien & Games'],['His Theme','Toby Fox – Undertale','traurig',1,1,'Film, Serien & Games'],['Lux Aeterna (Requiem for a Dream)','Clint Mansell','düster',2,1,'Film, Serien & Games'],['Mia & Sebastian’s Theme','Justin Hurwitz – La La Land','romantisch',2,1,'Film, Serien & Games'],['Davy Jones','Hans Zimmer – Fluch der Karibik','düster',2,1,'Film, Serien & Games'],
  ['Gymnopédie Nr. 1 (Satie)','Erik Satie','verträumt',1],['Mondscheinsonate (Anfang)','Ludwig van Beethoven','melancholisch',2],['Präludium in C (Bach)','J. S. Bach','fließend',2],
  ['Kanon in D (Pachelbel)','Johann Pachelbel','emotional',2],['Für Elise (Anfang)','Ludwig van Beethoven','sehnsüchtig',2],['Morgenstimmung (Grieg)','Edvard Grieg','friedlich',1],
  ['Wiegenlied (Brahms)','Johannes Brahms','sanft',1],['Greensleeves (traditionell)','England, 16. Jh.','melancholisch',2],['Amazing Grace (traditionell)','J. Newton','feierlich',1],
@@ -649,7 +673,7 @@ const LIB=[['Pans Labyrinth – Wiegenlied','Javier Navarrete','verträumt',2,1,
  ['Saman','Ólafur Arnalds','still',1,1],['On the Nature of Daylight','Max Richter','traurig',1,1],['Dawn (Stolz und Vorurteil)','Dario Marianelli','sehnsüchtig',2,1],
  ['Light of the Seven','Ramin Djawadi','düster',3,1],['Flower Dance','DJ Okawari','verspielt',2,1],['Butterfly Waltz','Brian Crain','sanft',1,1],['Gravity','Sara Bareilles','emotional',1,1],
  ['Lovely','Billie Eilish & Khalid','traurig',1,1],['All of Me','John Legend','romantisch',2,1],['Unravel','Tokyo Ghoul – TK from Ling tosite sigure','Anime',3,1],['Gurenge','Demon Slayer – LiSA','Anime',3,1],['Zankyou Sanka','Demon Slayer – Aimer','Anime',2,1],['Blue Bird','Naruto Shippuden – Ikimono-gakari','Anime',2,1],['Silhouette','Naruto Shippuden – KANA-BOON','Anime',3,1],['Sign','Naruto Shippuden – FLOW','Anime',2,1],['Again','Fullmetal Alchemist: Brotherhood – YUI','Anime',2,1],['Guren no Yumiya','Attack on Titan – Linked Horizon','Anime',3,1],['Shinzou wo Sasageyo!','Attack on Titan – Linked Horizon','Anime',3,1],['The Rumbling','Attack on Titan – SiM','Anime',3,1],['Kaikai Kitan','Jujutsu Kaisen – Eve','Anime',3,1],['Ao no Sumika','Jujutsu Kaisen – Tatsuya Kitani','Anime',2,1],['SPECIALZ','Jujutsu Kaisen – King Gnu','Anime',3,1],['Idol','Oshi no Ko – YOASOBI','Anime',3,1],['KICK BACK','Chainsaw Man – Kenshi Yonezu','Anime',3,1],['Hikaru Nara','Your Lie in April – Goose house','Anime',2,1],['Peace Sign','My Hero Academia – Kenshi Yonezu','Anime',3,1],['A Cruel Angel’s Thesis','Neon Genesis Evangelion – Yoko Takahashi','Anime',2,1],['Colors','Code Geass – FLOW','Anime',2,1],['Departure!','Hunter x Hunter – Masatoshi Ono','Anime',2,1],['Crossing Field','Sword Art Online – LiSA','Anime',2,1],['Mixed Nuts','Spy x Family – Official HIGE DANdism','Anime',3,1],['Inferno','Fire Force – Mrs. GREEN APPLE','Anime',3,1],['Tank!','Cowboy Bebop – Seatbelts','Anime',3,1],['Bling-Bang-Bang-Born','Mashle – Creepy Nuts','Anime',3,1]
-,...DARK].map(([n,c,mood,lv,w,g])=>({n,c,mood,lv,w:!!w,g}));
+,...WISH_DARK,...MORE_DARK,...DARK].map(([n,c,mood,lv,w,g])=>({n,c,mood,lv,w:!!w,g}));
 
 const setLbl=(id,t)=>{const s=$(id).querySelector('span');if(s)s.textContent=t};
 /* ================= Speicher & Lieder ================= */
@@ -998,7 +1022,7 @@ function layout(){
 }
 addEventListener('resize',()=>{if($('play').classList.contains('on'))fitSong()});
 addEventListener('orientationchange',()=>setTimeout(()=>{if($('play').classList.contains('on'))fitSong()},300));
-$('fitBtn').onclick=()=>fitSong();$('midiBtn2').onclick=()=>$('midiBtn').click();$('allBtn').onclick=()=>{const sw=$('stage').clientWidth;setZoom(sw/52/fitWW,sw/2)};
+$('fitBtn').onclick=()=>fitSong();$('allBtn').onclick=()=>{const sw=$('stage').clientWidth;setZoom(sw/52/fitWW,sw/2)};
 
 /* ================= Schleife ================= */
 function frame(ts){
@@ -1404,14 +1428,40 @@ function detect(){
 $('micBtn').onclick=startMic;
 
 /* ================= MIDI-Keyboard ================= */
-$('midiBtn').onclick=async()=>{
-  if(!navigator.requestMIDIAccess){alertBox('Dieser Browser kann kein Web-MIDI. Nimm Chrome oder Edge (am PC oder Android).');return}
-  try{const acc=await navigator.requestMIDIAccess();let n=0;
-    const hook=()=>{n=0;acc.inputs.forEach(i=>{n++;i.onmidimessage=e=>{const [s,k,vel]=e.data;if((s&0xF0)===0x90&&vel>0){flash(k,'#d8d2c8');handleNote(k,'midi')}}})};hook();acc.onstatechange=hook;
-    if(analyser)stopMic();input='midi';$('midiBtn').classList.add('on');
-    say(n?`MIDI verbunden (${n})`:'Kein MIDI-Gerät gefunden – per USB anschließen',n?'ok':'badc');
-  }catch(e){alertBox('MIDI-Zugriff abgelehnt.')}
-};
+let midiAcc=null,midiNames=[],midiLast=0;
+function midiMsg(e){
+  const [s,k,vel]=e.data,cmd=s&0xF0,ch=s&15;if(ch===9)return; // Schlagzeug-Kanal ignorieren
+  if(cmd===0x90&&vel>0){midiLast=performance.now();flash(k,'#d8d2c8');
+    if($('midiSnd').checked&&soundOn()){ensureCtx();tone(k,1.2,0,null,Math.max(0.25,vel/127))}
+    if($('dMidi').classList.contains('on'))$('midiTest').textContent='Erkannt: '+nn(k)+' (Stärke '+vel+')';
+    handleNote(k,'midi')}
+}
+async function midiConnect(silent){
+  if(!navigator.requestMIDIAccess){if(!silent)alertBox('Dieser Browser kann kein MIDI. Am PC: Chrome oder Edge nehmen (nicht Firefox/Safari).');return false}
+  try{midiAcc=midiAcc||await navigator.requestMIDIAccess({sysex:false})}catch(e){if(!silent)alertBox('MIDI-Zugriff abgelehnt. Klick oben links neben der Adresse auf das Schloss → „MIDI-Geräte“ → Zulassen, dann neu laden.');return false}
+  const hook=async()=>{midiNames=[];const busy=[];
+    for(const i of midiAcc.inputs.values()){
+      if(/loopmidi|virtual/i.test(i.name||'')===false&&i.state==='disconnected')continue;
+      i.onmidimessage=midiMsg;
+      try{await i.open();midiNames.push(i.name||'MIDI-Gerät')}catch(e){busy.push(i.name||'MIDI-Gerät')}
+    }
+    midiStatus(busy)};
+  await hook();midiAcc.onstatechange=e=>{if(e.port.type==='input')hook()};
+  if(analyser)stopMic();input='midi';$('midiBtn').classList.add('on');
+  return true;
+}
+function midiStatus(busy){
+  const ok=midiNames.length;
+  $('midiList').innerHTML=ok?midiNames.map(n=>'✓ '+n.replace(/[<>&]/g,'')).join('<br>'):'Kein Keyboard gefunden.';
+  $('midiBusy').hidden=!(busy&&busy.length)&&ok>0;
+  if($('play').classList.contains('on'))say(ok?'Keyboard verbunden: '+midiNames[0]:'Kein Keyboard gefunden',ok?'ok':'badc');
+}
+$('midiBtn').onclick=async()=>{if(await midiConnect(false)){$('dMidi').classList.add('on');$('midiTest').textContent='Drück eine Taste auf deinem Keyboard …';const t0=performance.now();
+  setTimeout(()=>{if($('dMidi').classList.contains('on')&&midiLast<t0)$('midiBusy').hidden=false},7000)}};
+$('midiBtn2').onclick=()=>$('midiBtn').click();
+$('midiClose').onclick=()=>$('dMidi').classList.remove('on');
+// Am PC automatisch verbinden, wenn MIDI schon einmal erlaubt wurde
+(async()=>{try{if(navigator.requestMIDIAccess&&navigator.permissions){const p=await navigator.permissions.query({name:'midi'});if(p.state==='granted')midiConnect(true)}}catch(e){}})();
 
 if(!window.isSecureContext||/^file:|^content:/.test(location.protocol))$('secBanner').hidden=!/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
 /* ================= Audio analysieren -> eigene Version ================= */
@@ -1426,7 +1476,7 @@ async function decodeFile(buf){
 async function analyzeFile(file,name){
   anaCancel=false;anaName=name;anaShow('Lied wird analysiert','Datei wird gelesen …',2);
   let ab;try{ab=await decodeFile(await file.arrayBuffer())}catch(e){anaShow('Datei nicht lesbar','Diese Datei kann der Browser nicht abspielen. Nimm MP3, M4A, WAV oder ein Video (MP4/MOV).',0,'Schließen');return}
-  const sr0=ab.sampleRate,len=Math.min(ab.length,Math.floor(sr0*150)),chans=[];
+  const sr0=ab.sampleRate,len=Math.min(ab.length,Math.floor(sr0*360)),chans=[];
   for(let i=0;i<ab.numberOfChannels;i++)chans.push(ab.getChannelData(i));
   const f=Math.max(1,Math.round(sr0/16000)),n=Math.floor(len/f),x=new Float32Array(n);
   for(let i=0;i<n;i++){let s=0;for(let k=0;k<f;k++){const j=i*f+k;for(const cd of chans)s+=cd[j]}x[i]=s/(f*chans.length)}
@@ -1534,7 +1584,7 @@ function stopRec(cancel){
 /* ---------- Von YouTube umwandeln: Video läuft in der App, das Mikrofon hört mit ---------- */
 let ytName='',ytPlayer=null,ytApi=null;
 function ytId(u){u=(u||'').trim();const m=u.match(/(?:youtu\.be\/|v=|\/shorts\/|\/embed\/|\/live\/)([A-Za-z0-9_-]{11})/)||u.match(/^([A-Za-z0-9_-]{11})$/);return m?m[1]:null}
-function openYt(name){ytName=name||'';$('ytTitle').textContent=name?`„${name}“ aus YouTube lernen`:'Aus YouTube-Video lernen';$('ytSearch').href='https://www.youtube.com/results?search_query='+encodeURIComponent((name||'')+' piano synthesia tutorial');$('dYt').classList.add('on')}
+function openYt(name){ytName=name||'';$('ytTitle').textContent=name?`„${name}“ aus YouTube lernen`:'Aus YouTube-Video lernen';{const e=LIB.find(x=>x.n===name),who=e&&e.c?e.c.split(' – ')[0]:'';$('ytSearch').href='https://www.youtube.com/results?search_query='+encodeURIComponent(((name||'')+' '+who+' piano synthesia').trim())}$('dYt').classList.add('on')}
 $('ytRec').onclick=()=>{$('dYt').classList.remove('on');openVid(ytName);$('vidFile').value='';$('vidFile').click()};
 function ytCleanup(){const h=$('ytHolder');if(h)h.remove()}
 function ytPrepare(){
